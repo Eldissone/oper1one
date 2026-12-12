@@ -19,6 +19,7 @@
   "license": "ISC",
   "dependencies": {
     "@google/genai": "^1.33.0",
+    "@prisma/client": "^6.19.0",
     "@supabase/supabase-js": "^2.105.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -32,6 +33,7 @@
     "nodemailer": "^7.0.11",
     "openai": "^6.8.1",
     "pg": "^8.11.3",
+    "prisma": "^6.19.0",
     "ws": "^8.19.0"
   },
   "devDependencies": {
