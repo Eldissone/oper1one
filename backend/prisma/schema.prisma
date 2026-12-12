@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// These mappings document the stable business entities used by the current API.
+// The SQL compatibility gateway remains in place while the route layer migrates
+// incrementally from parameterized SQL to Prisma model operations.
+model User {
+  id                 Int       @id @default(autoincrement())
+  firstName          String    @map("first_name") @db.VarChar(100)
+  lastName           String    @map("last_name") @db.VarChar(100)
+  email              String    @unique @db.VarChar(255)
+  passwordHash       String    @map("password_hash") @db.VarChar(255)
+  role               String    @default("user") @db.VarChar(20)
+  status             String    @default("active") @db.VarChar(20)
+  phone              String?   @db.VarChar(20)
+  bio                String?
+  avatarUrl          String?   @map("avatar_url") @db.VarChar(500)
+  lastLogin          DateTime? @map("last_login") @db.Timestamptz(6)
+  emailVerified      Boolean   @default(false) @map("email_verified")
+  plan               String?   @default("basic") @db.VarChar(20)
+  progress           Int?      @default(0)
+  streak             Int?      @default(0)
+  expertise          String?
+  username           String?   @db.VarChar(50)
+  isPublic           Boolean?  @default(false) @map("is_public")
+  allowIndexing      Boolean?  @default(true) @map("allow_indexing")
+  publicProfileViews Int?      @default(0) @map("public_profile_views")
+  publicLinks        Json?     @map("public_links") @db.JsonB
+  publicShortCode    String?   @map("public_short_code") @db.VarChar(20)
+  createdAt          DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("users")
+}
+
+model FeedPost {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  content   String
+  imageUrl  String?   @map("image_url")
+  topic     String?   @db.VarChar(50)
+  postType  String?   @default("text") @map("post_type") @db.VarChar(20)
+  meta      Json?     @db.JsonB
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("feed_posts")
+}
+
+model PublicProfileView {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  ipHash    String?   @map("ip_hash") @db.VarChar(64)
+  referrer  String?
+  userAgent String?   @map("user_agent")
+  viewedAt  DateTime? @default(now()) @map("viewed_at") @db.Timestamptz(6)
+
+  @@map("public_profile_views")
+}
+

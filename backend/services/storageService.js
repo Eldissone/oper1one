@@ -26,7 +26,6 @@ function getSupabase() {
 // Mapeamento de tipo de upload → bucket
 const BUCKET_MAP = {
   avatar:         'avatars',
-  'mentoria-cover': 'mentoria-covers',
   feed:           'feed-media'
 };
 
@@ -34,7 +33,7 @@ const BUCKET_MAP = {
  * Faz upload de um ficheiro para o Supabase Storage.
  *
  * @param {string} localFilePath  Caminho absoluto do ficheiro local
- * @param {'avatar'|'mentoria-cover'|'feed'} uploadType  Tipo de upload
+ * @param {'avatar'|'feed'} uploadType  Tipo de upload
  * @param {string} filename       Nome do ficheiro a usar no bucket
  * @returns {Promise<string|null>} URL pública do Supabase ou null em caso de erro/disabled
  */
@@ -94,7 +93,7 @@ async function uploadToSupabase(localFilePath, uploadType, filename) {
 /**
  * Remove um ficheiro do Supabase Storage.
  *
- * @param {'avatar'|'mentoria-cover'|'feed'} uploadType
+ * @param {'avatar'|'feed'} uploadType
  * @param {string} filename
  */
 async function deleteFromSupabase(uploadType, filename) {

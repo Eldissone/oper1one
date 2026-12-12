@@ -10,12 +10,6 @@ router.use(authenticate);
 // Estatísticas do usuário
 router.get('/stats', profileController.getUserStats);
 
-// Mentorias ativas
-router.get('/active-mentorships', profileController.getActiveMentorships);
-
-// Próximas sessões
-router.get('/upcoming-sessions', profileController.getUpcomingSessions);
-
 // Configurações
 router.get('/settings', profileController.getSettings);
 router.put('/settings', profileController.updateSettings);

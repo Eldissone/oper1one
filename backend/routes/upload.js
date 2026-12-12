@@ -10,7 +10,6 @@ const router = express.Router();
 
 const uploadsBasePath = process.env.UPLOADS_PATH || path.join(__dirname, '..', 'uploads');
 const avatarUploadDir = path.join(uploadsBasePath, 'avatars');
-const mentoriaCoverDir = path.join(uploadsBasePath, 'mentorias');
 const feedImageDir = path.join(uploadsBasePath, 'feed');
 
 // Configurar storage do multer
@@ -28,21 +27,6 @@ const storage = multer.diskStorage({
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = path.extname(file.originalname);
     cb(null, 'avatar-' + req.user.id + '-' + uniqueSuffix + ext);
-  }
-});
-
-const coverStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const uploadDir = mentoriaCoverDir;
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    cb(null, 'mentoria-cover-' + req.user.id + '-' + uniqueSuffix + ext);
   }
 });
 
@@ -84,14 +68,6 @@ const upload = multer({
   fileFilter: fileFilter,
   limits: {
     fileSize: 5 * 1024 * 1024 // 5MB max
-  }
-});
-
-const coverUpload = multer({
-  storage: coverStorage,
-  fileFilter: fileFilter,
-  limits: {
-    fileSize: 5 * 1024 * 1024
   }
 });
 
@@ -218,47 +194,6 @@ router.post('/avatar', authenticate, upload.single('avatar'), async (req, res) =
 
   } catch (error) {
     console.error('❌ Erro no upload do avatar:', error);
-    if (req.file) {
-      try { fs.unlinkSync(req.file.path); } catch (e) {}
-    }
-    res.status(500).json({
-      success: false,
-      error: 'Erro ao fazer upload da imagem'
-    });
-  }
-});
-
-// Rota para upload de capa de mentoria
-router.post('/mentoria-cover', authenticate, coverUpload.single('cover'), async (req, res) => {
-  try {
-
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        error: 'Nenhuma imagem foi enviada'
-      });
-    }
-
-    const valid = await assertUploadedFileKind(req, res, ['jpg', 'png', 'gif', 'webp']);
-    if (!valid) return;
-
-    const localUrl = `/uploads/mentorias/${req.file.filename}`;
-
-    // ── Upload para Supabase Storage ──────────────────────────────────────────
-    const supabaseUrl = await uploadToSupabase(req.file.path, 'mentoria-cover', req.file.filename);
-    const coverUrl = supabaseUrl || localUrl;
-
-    res.json({
-      success: true,
-      data: {
-        url: coverUrl,
-        supabaseUrl: supabaseUrl,
-        localUrl: localUrl
-      },
-      message: 'Capa enviada com sucesso!'
-    });
-  } catch (error) {
-    console.error('❌ Erro no upload da capa:', error);
     if (req.file) {
       try { fs.unlinkSync(req.file.path); } catch (e) {}
     }

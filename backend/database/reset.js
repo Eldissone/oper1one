@@ -11,19 +11,6 @@ async function resetDatabase() {
       'mentioned_skills',
       'user_intents',
       'fin_conversations',
-      'sessions',
-      'presencas_sessoes',
-      'sessao_participantes',
-      'mensagens_sessao',
-      'chat_messages',
-      'materiais',
-      'apontamentos',
-      'sessoes',
-      'inscricoes',
-      'mentor_profiles',
-      'mentorias',
-      'mentorship_goal_updates',
-      'mentorship_goals',
       'users'
     ];
     

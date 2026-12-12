@@ -74,12 +74,8 @@ router.get(
       let filterClause = '';
 
       if (filter && filter !== 'all') {
-        if (filter === 'mentors') {
-          filterClause = "AND (u.role ILIKE '%mentor%')";
-        } else {
-          params.push(filter);
-          filterClause = `AND p.topic = $${params.length}`;
-        }
+        params.push(filter);
+        filterClause = `AND p.topic = $${params.length}`;
       }
 
       if (cursorCreatedAt && cursorId) {
@@ -239,7 +235,7 @@ router.post(
         `
         WITH new_post AS (
           INSERT INTO feed_posts (user_id, content, image_url, topic, post_type, meta)
-          VALUES ($1, $2, $3, $4, $5, $6)
+          VALUES ($1, $2, $3, $4, $5, $6::jsonb)
           RETURNING id, user_id, content, image_url, topic, post_type, meta, created_at
         )
         SELECT
@@ -356,7 +352,7 @@ router.put(
               image_url = $2,
               topic = $3,
               post_type = $4,
-              meta = $5
+              meta = $5::jsonb
           WHERE id = $6 AND user_id = $7
           RETURNING id, user_id, content, image_url, topic, post_type, meta, created_at
         )

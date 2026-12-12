@@ -141,7 +141,7 @@ router.post('/projects', handle(async (req, res) => {
     const sector = text(body.sector, 80) || 'agronegocio';
     const result = await client.query(
       `INSERT INTO op_projects (owner_id, company_id, kind, title, sector, intake)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb) RETURNING *`,
       [req.user.id, companyId, kind, title, sector, JSON.stringify(intake)]
     );
     const project = result.rows[0];
@@ -197,7 +197,7 @@ router.put('/projects/:id', handle(async (req, res) => {
   if (!intake.problema) return fail(res, 400, 'Descreva o problema ou a ideia.');
 
   const result = await db.query(
-    `UPDATE op_projects SET title = $2, status = $3, intake = $4, updated_at = NOW() WHERE id = $1 RETURNING *`,
+    `UPDATE op_projects SET title = $2, status = $3, intake = $4::jsonb, updated_at = NOW() WHERE id = $1 RETURNING *`,
     [project.id, title, status, JSON.stringify(intake)]
   );
   const changes = [];
@@ -278,7 +278,7 @@ router.post('/projects/:id/runs', handle(async (req, res) => {
   try {
     const { output, model } = await runAgent(agentKey, state, instructions);
     const done = await db.query(
-      `UPDATE op_agent_runs SET status = 'awaiting_review', output = $2, model = $3, completed_at = NOW()
+      `UPDATE op_agent_runs SET status = 'awaiting_review', output = $2::jsonb, model = $3, completed_at = NOW()
         WHERE id = $1 RETURNING *`,
       [run.id, JSON.stringify(output), model]
     );

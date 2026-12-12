@@ -68,7 +68,7 @@ const handle = (fn) => async (req, res) => {
 
 async function logEvent(client, projectId, userId, type, summary, data = null) {
   await client.query(
-    'INSERT INTO op_events (project_id, user_id, type, summary, data) VALUES ($1, $2, $3, $4, $5)',
+    'INSERT INTO op_events (project_id, user_id, type, summary, data) VALUES ($1, $2, $3, $4, $5::jsonb)',
     [projectId, userId, type, summary, data ? JSON.stringify(data) : null]
   );
 }
@@ -93,19 +93,12 @@ async function loadChild(req, table, id) {
 }
 
 async function loadProjectState(project) {
-  const [company, runs, tasks, metrics, documents, opinions] = await Promise.all([
+  const [company, runs, tasks, metrics, documents] = await Promise.all([
     project.company_id ? db.query('SELECT * FROM op_companies WHERE id = $1', [project.company_id]) : { rows: [] },
     db.query('SELECT * FROM op_agent_runs WHERE project_id = $1 ORDER BY created_at DESC', [project.id]),
     db.query('SELECT * FROM op_tasks WHERE project_id = $1 ORDER BY created_at ASC, id ASC', [project.id]),
     db.query('SELECT * FROM op_metrics WHERE project_id = $1 ORDER BY id ASC', [project.id]),
-    db.query('SELECT * FROM op_documents WHERE project_id = $1 ORDER BY created_at ASC', [project.id]),
-    db.query(
-      `SELECT r.topic, r.response, r.responded_at, u.first_name, u.last_name
-         FROM op_expert_requests r JOIN users u ON u.id = r.mentor_id
-        WHERE r.project_id = $1 AND r.status = 'concluido' AND r.response IS NOT NULL
-        ORDER BY r.responded_at ASC`,
-      [project.id]
-    )
+    db.query('SELECT * FROM op_documents WHERE project_id = $1 ORDER BY created_at ASC', [project.id])
   ]);
 
   const approvedRuns = {};
@@ -122,8 +115,7 @@ async function loadProjectState(project) {
     rejectedRuns: runs.rows.filter((r) => r.status === 'rejected'),
     tasks: tasks.rows.map(mapTask),
     metrics: metrics.rows.map(mapMetric),
-    documents: documents.rows,
-    expertOpinions: opinions.rows
+    documents: documents.rows
   };
 }
 

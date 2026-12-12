@@ -86,7 +86,7 @@ class MigrationManager {
   }
 
   async loadMigrationFiles() {
-    const migrationsDir = path.join(__dirname, 'migrations');
+    const migrationsDir = path.join(__dirname, '..', 'migrations');
     
     try {
       await fs.access(migrationsDir);
@@ -175,7 +175,7 @@ class MigrationManager {
       if (migration.type === 'sql') {
         await client.query(migration.content);
       } else {
-        const migrationFn = require(path.join(__dirname, 'migrations', migration.filename));
+        const migrationFn = require(path.join(__dirname, '..', 'migrations', migration.filename));
         await migrationFn(client);
       }
 
@@ -431,7 +431,7 @@ async function runMainMigration(client) {
       last_name VARCHAR(100) NOT NULL,
       email VARCHAR(255) UNIQUE NOT NULL,
       password_hash VARCHAR(255) NOT NULL,
-      role VARCHAR(20) NOT NULL DEFAULT 'mentee',
+      role VARCHAR(20) NOT NULL DEFAULT 'user',
       status VARCHAR(20) NOT NULL DEFAULT 'active',
       phone VARCHAR(20),
       bio TEXT,
@@ -453,7 +453,7 @@ async function runMainMigration(client) {
     `, { ifNotExists: true })
     
     // Colunas adicionais (para compatibilidade)
-    .addColumn('users', 'role', 'VARCHAR(20) NOT NULL DEFAULT \'mentee\'')
+    .addColumn('users', 'role', 'VARCHAR(20) NOT NULL DEFAULT \'user\'')
     .addColumn('users', 'status', 'VARCHAR(20) NOT NULL DEFAULT \'active\'')
     .addColumn('users', 'phone', 'VARCHAR(20)')
     .addColumn('users', 'bio', 'TEXT')
@@ -487,6 +487,18 @@ async function runMainMigration(client) {
     .addIndex('idx_users_status', 'users', 'status')
     .addIndex('idx_users_role_status', 'users', 'role, status');
 
+  await schema
+    .addTable('public_profile_views', `
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      ip_hash VARCHAR(64),
+      referrer TEXT,
+      user_agent TEXT,
+      viewed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    `, { ifNotExists: true })
+    .addIndex('idx_public_profile_views_user_viewed', 'public_profile_views', 'user_id, viewed_at DESC')
+    .addIndex('idx_public_profile_views_ip_viewed', 'public_profile_views', 'ip_hash, viewed_at DESC');
+
   // ===== TABELA PASSWORD RESET TOKENS =====
   await schema
     .addTable('password_reset_tokens', `
@@ -495,233 +507,14 @@ async function runMainMigration(client) {
       token_hash VARCHAR(255) NOT NULL,
       expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
       used_at TIMESTAMP WITH TIME ZONE,
+      requested_ip VARCHAR(64),
+      requested_user_agent VARCHAR(4000),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
     `, { ifNotExists: true })
 
     .addIndex('idx_password_reset_tokens_token_hash', 'password_reset_tokens', 'token_hash', { unique: true })
     .addIndex('idx_password_reset_tokens_user_id', 'password_reset_tokens', 'user_id')
     .addIndex('idx_password_reset_tokens_expires_at', 'password_reset_tokens', 'expires_at');
-
-  // ===== TABELA MENTOR PROFILES =====
-  await schema
-    .addTable('mentor_profiles', `
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      specialization VARCHAR(200) NOT NULL,
-      company VARCHAR(200),
-      sector VARCHAR(50),
-      area VARCHAR(20),
-      experience_years INTEGER NOT NULL DEFAULT 0,
-      hourly_rate DECIMAL(10,2),
-      bio TEXT,
-      expertise_areas JSONB,
-      availability JSONB,
-      rating DECIMAL(3,2) DEFAULT 0.0,
-      total_sessions INTEGER DEFAULT 0,
-      is_verified BOOLEAN DEFAULT FALSE,
-      verified_at TIMESTAMP WITH TIME ZONE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE(user_id)
-    `, { ifNotExists: true })
-    
-    .addColumn('mentor_profiles', 'company', 'VARCHAR(200)')
-    .addColumn('mentor_profiles', 'sector', 'VARCHAR(50)')
-    .addColumn('mentor_profiles', 'area', 'VARCHAR(20)')
-    
-    .addIndex('idx_mentor_profiles_user_id', 'mentor_profiles', 'user_id')
-    .addIndex('idx_mentor_profiles_specialization', 'mentor_profiles', 'specialization')
-    .addIndex('idx_mentor_profiles_verified', 'mentor_profiles', 'is_verified');
-
-  // ===== TABELA MENTOR APPLICATIONS =====
-  await schema
-    .addTable('mentor_applications', `
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      status VARCHAR(20) NOT NULL DEFAULT 'pending',
-      specialization VARCHAR(200) NOT NULL,
-      experience_years INTEGER DEFAULT 0,
-      motivation TEXT NOT NULL,
-      linkedin_url VARCHAR(500),
-      portfolio_url VARCHAR(500),
-      reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      reviewed_at TIMESTAMP WITH TIME ZONE,
-      decision_note TEXT,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    .addIndex('idx_mentor_applications_user_id', 'mentor_applications', 'user_id')
-    .addIndex('idx_mentor_applications_status', 'mentor_applications', 'status')
-    .addIndex('idx_mentor_applications_created', 'mentor_applications', 'created_at DESC, id DESC');
-
-  // ===== TABELA MENTORIAS =====
-  await schema
-    .addTable('mentorias', `
-      id SERIAL PRIMARY KEY,
-      titulo VARCHAR(200) NOT NULL,
-      descricao TEXT,
-      area VARCHAR(20),
-      duracao INTEGER,
-      preco DECIMAL(10,2),
-      capa_url TEXT,
-      disponivel BOOLEAN DEFAULT TRUE,
-      mentor_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-      mentor_nome VARCHAR(200),
-      mentor_role VARCHAR(50),
-      vagas INTEGER,
-      vagas_preenchidas INTEGER DEFAULT 0,
-      status VARCHAR(20) DEFAULT 'ativa',
-      data_criacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      data_atualizacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    
-    .addColumn('mentorias', 'area', 'VARCHAR(20)')
-    .addColumn('mentorias', 'duracao', 'INTEGER')
-    .addColumn('mentorias', 'preco', 'DECIMAL(10,2)')
-    .addColumn('mentorias', 'capa_url', 'TEXT')
-    .addColumn('mentorias', 'disponivel', 'BOOLEAN DEFAULT TRUE')
-    .addColumn('mentorias', 'mentor_id', 'INTEGER REFERENCES users(id) ON DELETE CASCADE')
-    .addColumn('mentorias', 'mentor_nome', 'VARCHAR(200)')
-    .addColumn('mentorias', 'mentor_role', 'VARCHAR(50)')
-    .addColumn('mentorias', 'vagas', 'INTEGER')
-    .addColumn('mentorias', 'vagas_preenchidas', 'INTEGER DEFAULT 0')
-    .addColumn('mentorias', 'status', 'VARCHAR(20) DEFAULT \'ativa\'')
-    .addColumn('mentorias', 'data_criacao', 'TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP')
-    .addColumn('mentorias', 'data_atualizacao', 'TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP')
-    
-    .addIndex('idx_mentorias_mentor', 'mentorias', 'mentor_id')
-    .addIndex('idx_mentorias_area', 'mentorias', 'area')
-    .addIndex('idx_mentorias_disponivel', 'mentorias', 'disponivel');
-
-  // ===== TABELA INSCRICOES =====
-  await schema
-    .addTable('inscricoes', `
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      mentoria_id INTEGER NOT NULL REFERENCES mentorias(id) ON DELETE CASCADE,
-      status VARCHAR(20) DEFAULT 'ativa',
-      data_inscricao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      data_cancelamento TIMESTAMP WITH TIME ZONE,
-      data_conclusao TIMESTAMP WITH TIME ZONE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_status_inscricoes CHECK (status IN ('ativa', 'cancelada', 'concluida'))
-    `, { ifNotExists: true })
-    
-    .addIndex('idx_inscricoes_user', 'inscricoes', 'user_id')
-    .addIndex('idx_inscricoes_mentoria', 'inscricoes', 'mentoria_id')
-    .addIndex('idx_inscricoes_status', 'inscricoes', 'status');
-
-  // ===== TABELA SESSOES =====
-  await schema
-    .addTable('sessoes', `
-      id SERIAL PRIMARY KEY,
-      mentoria_id INTEGER REFERENCES mentorias(id) ON DELETE CASCADE,
-      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      mentor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      titulo VARCHAR(200),
-      descricao TEXT,
-      data_sessao DATE,
-      hora TIME,
-      duracao INTEGER,
-      tipo VARCHAR(20) DEFAULT 'video',
-      status VARCHAR(20) DEFAULT 'agendada',
-      link_meet TEXT,
-      local TEXT,
-      data_conclusao TIMESTAMP WITH TIME ZONE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-
-    .addColumn('sessoes', 'mentoria_id', 'INTEGER REFERENCES mentorias(id) ON DELETE CASCADE')
-    .addColumn('sessoes', 'user_id', 'INTEGER REFERENCES users(id) ON DELETE SET NULL')
-    .addColumn('sessoes', 'mentor_id', 'INTEGER REFERENCES users(id) ON DELETE SET NULL')
-    .addColumn('sessoes', 'titulo', 'VARCHAR(200)')
-    .addColumn('sessoes', 'descricao', 'TEXT')
-    .addColumn('sessoes', 'data_sessao', 'DATE')
-    .addColumn('sessoes', 'hora', 'TIME')
-    .addColumn('sessoes', 'duracao', 'INTEGER')
-    .addColumn('sessoes', 'tipo', 'VARCHAR(20) DEFAULT \'video\'')
-    .addColumn('sessoes', 'status', 'VARCHAR(20) DEFAULT \'agendada\'')
-    .addColumn('sessoes', 'link_meet', 'TEXT')
-    .addColumn('sessoes', 'local', 'TEXT')
-    .addColumn('sessoes', 'data_conclusao', 'TIMESTAMP WITH TIME ZONE')
-    .addColumn('sessoes', 'updated_at', 'TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP')
-    
-    .addIndex('idx_sessoes_mentoria', 'sessoes', 'mentoria_id')
-    .addIndex('idx_sessoes_user', 'sessoes', 'user_id')
-    .addIndex('idx_sessoes_mentor', 'sessoes', 'mentor_id')
-    .addIndex('idx_sessoes_status', 'sessoes', 'status');
-
-  // ===== TABELA SESSÃO PARTICIPANTES =====
-  await schema
-    .addTable('sessao_participantes', `
-      id SERIAL PRIMARY KEY,
-      sessao_id INTEGER NOT NULL REFERENCES sessoes(id) ON DELETE CASCADE,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      eh_mentor BOOLEAN DEFAULT FALSE,
-      microfone_ativo BOOLEAN DEFAULT FALSE,
-      camera_ativa BOOLEAN DEFAULT FALSE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE (sessao_id, user_id)
-    `, { ifNotExists: true });
-
-  // ===== TABELA MATERIAIS =====
-  await schema
-    .addTable('materiais', `
-      id SERIAL PRIMARY KEY,
-      sessao_id INTEGER REFERENCES sessoes(id) ON DELETE CASCADE,
-      mentoria_id INTEGER REFERENCES mentorias(id) ON DELETE CASCADE,
-      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      titulo VARCHAR(200),
-      descricao TEXT,
-      tipo VARCHAR(50),
-      url TEXT,
-      tamanho VARCHAR(50),
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true });
-
-  // ===== TABELA MENSAGENS =====
-  await schema
-    .addTable('mensagens_sessao', `
-      id SERIAL PRIMARY KEY,
-      sessao_id INTEGER NOT NULL REFERENCES sessoes(id) ON DELETE CASCADE,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      conteudo TEXT NOT NULL,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    
-    .addIndex('idx_mensagens_sessao', 'mensagens_sessao', 'sessao_id');
-
-  // ===== TABELA CHAT MESSAGES =====
-  await schema
-    .addTable('chat_messages', `
-      id SERIAL PRIMARY KEY,
-      sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      receiver_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      message TEXT NOT NULL,
-      read_at TIMESTAMP WITH TIME ZONE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    
-    .addIndex('idx_chat_messages_sender', 'chat_messages', 'sender_id')
-    .addIndex('idx_chat_messages_receiver', 'chat_messages', 'receiver_id')
-    .addIndex('idx_chat_messages_pair_created', 'chat_messages', 'sender_id, receiver_id, created_at');
-
-  // ===== TABELA APONTAMENTOS =====
-  await schema
-    .addTable('apontamentos', `
-      id SERIAL PRIMARY KEY,
-      sessao_id INTEGER REFERENCES sessoes(id) ON DELETE CASCADE,
-      mentoria_id INTEGER REFERENCES mentorias(id) ON DELETE CASCADE,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      titulo VARCHAR(200),
-      conteudo TEXT NOT NULL,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    
-    .addIndex('idx_apontamentos_sessao', 'apontamentos', 'sessao_id');
 
   // ===== TABELA FEED POSTS =====
   await schema
@@ -775,114 +568,6 @@ async function runMainMigration(client) {
     `, { ifNotExists: true })
     .addIndex('idx_feed_post_comments_post_created', 'feed_post_comments', 'post_id, created_at DESC, id DESC')
     .addIndex('idx_feed_post_comments_user_id', 'feed_post_comments', 'user_id');
-
-  // ===== TABELA FIN CONVERSATIONS =====
-  await schema
-    .addTable('fin_conversations', `
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      mentor_id INTEGER REFERENCES mentor_profiles(id) ON DELETE SET NULL,
-      session_id VARCHAR(100),
-      context_type VARCHAR(50),
-      user_message TEXT,
-      ai_response TEXT,
-      ai_model VARCHAR(100),
-      tokens_used INTEGER DEFAULT 0,
-      response_time_ms INTEGER DEFAULT 0,
-      intent_detected VARCHAR(50),
-      topic_category VARCHAR(50),
-      sentiment_score DECIMAL(4,2),
-      confidence_score DECIMAL(4,2),
-      is_helpful BOOLEAN,
-      user_feedback TEXT,
-      was_escalated BOOLEAN DEFAULT FALSE,
-      escalated_to_mentor_id INTEGER REFERENCES mentor_profiles(id) ON DELETE SET NULL,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    
-    .addIndex('idx_fin_conversations_user', 'fin_conversations', 'user_id')
-    .addIndex('idx_fin_conversations_created', 'fin_conversations', 'created_at');
-
-  await schema
-    .addTable('goals', `
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-      company_id INTEGER,
-      mentor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      title VARCHAR(255) NOT NULL,
-      description TEXT,
-      type VARCHAR(50) NOT NULL,
-      target_metric VARCHAR(255),
-      baseline_value NUMERIC,
-      target_value NUMERIC,
-      status VARCHAR(50) DEFAULT 'active',
-      deadline TIMESTAMPTZ,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_goal_type CHECK (type IN ('carreira', 'financeiro', 'operacional', 'estrategico')),
-      CONSTRAINT check_goal_status CHECK (status IN ('active', 'paused', 'completed', 'failed'))
-    `, { ifNotExists: true })
-    .addIndex('idx_goals_user_id', 'goals', 'user_id')
-    .addIndex('idx_goals_status', 'goals', 'status');
-
-  await schema
-    .addTable('goal_metrics', `
-      id SERIAL PRIMARY KEY,
-      goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
-      metric_name VARCHAR(100) NOT NULL,
-      baseline_value NUMERIC,
-      target_value NUMERIC NOT NULL,
-      current_value NUMERIC,
-      unit VARCHAR(50),
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `, { ifNotExists: true })
-    .addIndex('idx_goal_metrics_goal_id', 'goal_metrics', 'goal_id');
-
-  await schema
-    .addTable('milestones', `
-      id SERIAL PRIMARY KEY,
-      goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
-      title VARCHAR(255) NOT NULL,
-      status VARCHAR(50) DEFAULT 'pending',
-      due_date TIMESTAMPTZ,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_milestone_status CHECK (status IN ('pending', 'in_progress', 'completed'))
-    `, { ifNotExists: true })
-    .addIndex('idx_milestones_goal_id', 'milestones', 'goal_id');
-
-  await schema
-    .addTable('tasks', `
-      id SERIAL PRIMARY KEY,
-      milestone_id INTEGER NOT NULL REFERENCES milestones(id) ON DELETE CASCADE,
-      assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      title VARCHAR(255) NOT NULL,
-      status VARCHAR(50) DEFAULT 'pending',
-      due_date TIMESTAMPTZ,
-      completion_percentage NUMERIC(5, 2) DEFAULT 0.00,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_task_status CHECK (status IN ('pending', 'in_progress', 'completed', 'blocked'))
-    `, { ifNotExists: true })
-    .addIndex('idx_tasks_milestone_id', 'tasks', 'milestone_id')
-    .addIndex('idx_tasks_assigned_to', 'tasks', 'assigned_to');
-
-  await schema
-    .addTable('goal_progress_logs', `
-      id SERIAL PRIMARY KEY,
-      goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
-      task_id INTEGER REFERENCES tasks(id) ON DELETE SET NULL,
-      user_id INTEGER REFERENCES users(id),
-      log_type VARCHAR(50) NOT NULL,
-      description TEXT NOT NULL,
-      previous_value VARCHAR(255),
-      new_value VARCHAR(255),
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_log_type CHECK (log_type IN ('check_in', 'metric_update', 'status_change', 'comment'))
-    `, { ifNotExists: true })
-    .addIndex('idx_goal_progress_logs_goal_id', 'goal_progress_logs', 'goal_id');
 
   // ===== OPER1ONE CRM: empresas, projectos, agentes, execução e resultados =====
   await schema
@@ -1014,27 +699,6 @@ async function runMainMigration(client) {
     `, { ifNotExists: true })
     .addIndex('idx_op_documents_project', 'op_documents', 'project_id');
 
-  // Pedidos de apoio à Rede FINEV (mentores e especialistas).
-  await schema
-    .addTable('op_expert_requests', `
-      id SERIAL PRIMARY KEY,
-      project_id INTEGER NOT NULL REFERENCES op_projects(id) ON DELETE CASCADE,
-      task_id INTEGER REFERENCES op_tasks(id) ON DELETE SET NULL,
-      mentor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      requested_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      topic VARCHAR(200) NOT NULL,
-      message TEXT NOT NULL,
-      share_summary BOOLEAN NOT NULL DEFAULT FALSE,
-      status VARCHAR(20) NOT NULL DEFAULT 'pendente',
-      response TEXT,
-      responded_at TIMESTAMP WITH TIME ZONE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT check_op_expert_status CHECK (status IN ('pendente', 'aceite', 'recusado', 'concluido', 'cancelado'))
-    `, { ifNotExists: true })
-    .addIndex('idx_op_expert_requests_project', 'op_expert_requests', 'project_id')
-    .addIndex('idx_op_expert_requests_mentor', 'op_expert_requests', 'mentor_id, status');
-
   // Cada chamada a um modelo de IA (agentes, extracção de documentos, transcrição) para o limite diário.
   await schema
     .addTable('op_ai_usage', `
@@ -1054,30 +718,11 @@ async function runMainMigration(client) {
     .addColumn('op_projects', 'pilot_notes', 'TEXT');
 
   // Adicionar constraint para context_type após criar a tabela
-  const contextTypes = [
-    'user_query', 'mentor_query', 'general', 
-    'pre_session', 'post_session', 'package_material_qa', 'error'
-  ];
-  
-  const constraintDef = `CHECK (context_type IN (${contextTypes.map(t => `'${t}'`).join(', ')}))`;
-  
-  await schema.addConstraint(
-    'fin_conversations_context_type_check',
-    'fin_conversations',
-    constraintDef
-  );
-
    // Executar todas as queries
   await schema.execute(client);
 
-  // Índice único parcial para inscrições ativas
-  await client.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_inscricao_ativa
-    ON inscricoes(user_id, mentoria_id)
-    WHERE status = 'ativa'
-  `);
+  await client.query("ALTER TABLE users ALTER COLUMN role SET DEFAULT 'user'");
 
- 
 }
 
 // ==================== SEED DATA ====================
@@ -1118,7 +763,7 @@ async function seedData(client) {
   // Atualizar roles de usuários existentes
   await client.query(
     `UPDATE users SET role = $1 WHERE role IS NULL`,
-    ['mentee']
+    ['user']
   );
 
   // Registrar seed como migração

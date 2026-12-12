@@ -88,7 +88,7 @@ async function sendPasswordResetEmail(email, resetToken, userName) {
           <div class="container">
             <div class="header">
               <h1>Oper1One</h1>
-              <p>Mentoria Financeira</p>
+              <p>Gestão e crescimento de negócios</p>
             </div>
             <div class="content">
               <h2>Olá ${userName},</h2>

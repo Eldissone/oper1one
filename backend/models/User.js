@@ -1,71 +1,75 @@
-// backend/models/User.js
 const db = require('../config/database');
 const bcrypt = require('bcryptjs');
 
 const normalizeEmailValue = (email) => (email || '').trim().toLowerCase();
 
-const normalizeGmailLocal = (local) => local.split('+')[0].replace(/\./g, '');
-
-const getGmailCanonical = (email) => {
-  const normalized = normalizeEmailValue(email);
-  const [local, domain] = normalized.split('@');
-  if (!local || !domain) return null;
-  if (domain !== 'gmail.com' && domain !== 'googlemail.com') return null;
-  const cleanLocal = normalizeGmailLocal(local);
-  if (!cleanLocal) return null;
-  return { local: cleanLocal, email: `${cleanLocal}@gmail.com` };
-};
+const toLegacyUser = (user) => user && ({
+  id: user.id,
+  first_name: user.firstName,
+  last_name: user.lastName,
+  email: user.email,
+  role: user.role,
+  status: user.status,
+  phone: user.phone,
+  bio: user.bio,
+  avatar_url: user.avatarUrl,
+  last_login: user.lastLogin,
+  email_verified: user.emailVerified,
+  plan: user.plan,
+  progress: user.progress,
+  streak: user.streak,
+  expertise: user.expertise,
+  username: user.username,
+  is_public: user.isPublic,
+  allow_indexing: user.allowIndexing,
+  public_profile_views: user.publicProfileViews,
+  public_links: user.publicLinks,
+  public_short_code: user.publicShortCode,
+  password_hash: user.passwordHash,
+  created_at: user.createdAt,
+  updated_at: user.updatedAt
+});
 
 class User {
-  // Buscar usuário por ID
   static async findById(id) {
     try {
-      const result = await db.query(
-        `SELECT id, first_name, last_name, email, role, status, phone, bio, avatar_url, username, is_public, allow_indexing, public_profile_views, public_links, public_short_code, expertise, 
-                last_login, email_verified, created_at, updated_at
-         FROM users WHERE id = $1`,
-        [id]
-      );
-      return result.rows[0];
+      const user = await db.prisma.user.findUnique({ where: { id: Number(id) } });
+      const mapped = toLegacyUser(user);
+      if (mapped) delete mapped.password_hash;
+      return mapped;
     } catch (error) {
       console.error('Erro ao buscar usuário por ID:', error);
       throw error;
     }
   }
 
-  // Buscar usuário por email
   static async findByEmail(email) {
     try {
       const normalized = normalizeEmailValue(email);
       if (!normalized) return null;
 
-      const result = await db.query(
-        `SELECT * FROM users WHERE LOWER(email) = $1 LIMIT 1`,
-        [normalized]
-      );
-      if (result.rows[0]) {
-        return result.rows[0];
-      }
+      const exact = await db.prisma.user.findFirst({
+        where: { email: { equals: normalized, mode: 'insensitive' } }
+      });
+      if (exact) return toLegacyUser(exact);
 
-      const gmail = getGmailCanonical(normalized);
-      if (!gmail) return null;
+      const [local, domain] = normalized.split('@');
+      if (!local || !['gmail.com', 'googlemail.com'].includes(domain)) return null;
+      const canonicalLocal = local.split('+')[0].replace(/\./g, '');
+      if (!canonicalLocal) return null;
 
       const aliasResult = await db.query(
         `SELECT * FROM users
          WHERE (LOWER(email) LIKE '%@gmail.com' OR LOWER(email) LIKE '%@googlemail.com')
            AND REPLACE(SPLIT_PART(SPLIT_PART(LOWER(email), '@', 1), '+', 1), '.', '') = $1
          LIMIT 2`,
-        [gmail.local]
+        [canonicalLocal]
       );
 
-      if (aliasResult.rows.length === 1) {
-        return aliasResult.rows[0];
-      }
-
+      if (aliasResult.rows.length === 1) return aliasResult.rows[0];
       if (aliasResult.rows.length > 1) {
-        console.warn('Mais de um usuario encontrado para alias Gmail. Verifique duplicatas.');
+        console.warn('Mais de um usuário encontrado para alias Gmail. Verifique duplicatas.');
       }
-
       return null;
     } catch (error) {
       console.error('Erro ao buscar usuário por email:', error);
@@ -73,20 +77,15 @@ class User {
     }
   }
 
-  // Criar usuário
   static async create(userData) {
     try {
-      const { firstName, lastName, email, password, role = 'mentee', phone, username } = userData;
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const result = await db.query(
-        `INSERT INTO users (first_name, last_name, email, password_hash, role, phone, username)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING id, first_name, last_name, email, role, status, username, created_at`,
-        [firstName, lastName, email, hashedPassword, role, phone, username]
-      );
-
-      return result.rows[0];
+      const { firstName, lastName, email, password, role = 'user', phone, username } = userData;
+      const passwordHash = await bcrypt.hash(password, 10);
+      const user = await db.prisma.user.create({
+        data: { firstName, lastName, email, passwordHash, role, phone, username },
+        select: { id: true, firstName: true, lastName: true, email: true, role: true, status: true, username: true, createdAt: true }
+      });
+      return toLegacyUser(user);
     } catch (error) {
       console.error('Erro ao criar usuário:', error);
       throw error;
@@ -95,163 +94,101 @@ class User {
 
   static async updatePassword(userId, newPassword) {
     try {
-      const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-      const query = `
-      UPDATE users 
-      SET password_hash = $1, updated_at = CURRENT_TIMESTAMP 
-      WHERE id = $2
-      RETURNING id, email
-    `;
-
-      const result = await db.query(query, [hashedPassword, userId]);
-      return result.rows[0];
+      const passwordHash = await bcrypt.hash(newPassword, 12);
+      const user = await db.prisma.user.update({
+        where: { id: Number(userId) },
+        data: { passwordHash, updatedAt: new Date() },
+        select: { id: true, email: true }
+      });
+      return { id: user.id, email: user.email };
     } catch (error) {
       console.error('Erro ao atualizar senha:', error);
       throw error;
     }
   }
-  // Atualizar usuário
+
   static async update(id, userData) {
     try {
-      const allowedFields = ['first_name', 'last_name', 'email', 'phone', 'bio', 'avatar_url', 'username', 'is_public', 'allow_indexing', 'public_links', 'public_short_code', 'expertise'];
-      const updates = [];
-      const values = [];
-      let paramCount = 1;
+      const fields = {
+        firstName: 'firstName',
+        lastName: 'lastName',
+        email: 'email',
+        phone: 'phone',
+        bio: 'bio',
+        avatar_url: 'avatarUrl',
+        avatarUrl: 'avatarUrl',
+        username: 'username',
+        is_public: 'isPublic',
+        isPublic: 'isPublic',
+        allow_indexing: 'allowIndexing',
+        allowIndexing: 'allowIndexing',
+        public_links: 'publicLinks',
+        publicLinks: 'publicLinks',
+        public_short_code: 'publicShortCode',
+        shortCode: 'publicShortCode',
+        expertise: 'expertise'
+      };
+      const data = {};
+      for (const [inputKey, modelKey] of Object.entries(fields)) {
+        if (Object.hasOwn(userData, inputKey) && userData[inputKey] !== undefined) {
+          data[modelKey] = userData[inputKey];
+        }
+      }
+      if (Object.keys(data).length === 0) throw new Error('Nenhum campo válido para atualizar');
+      data.updatedAt = new Date();
 
-      Object.keys(userData).forEach(key => {
-        const dbKey = key === 'firstName' ? 'first_name' :
-          key === 'lastName' ? 'last_name' :
-          key === 'isPublic' ? 'is_public' :
-          key === 'allowIndexing' ? 'allow_indexing' :
-          key === 'publicLinks' ? 'public_links' :
-          key === 'shortCode' ? 'public_short_code' :
-          key === 'username' ? 'username' :
-          key === 'expertise' ? 'expertise' : key;
-
-        if (allowedFields.includes(dbKey) && userData[key] !== undefined) {
-          updates.push(`${dbKey} = $${paramCount}`);
-          values.push(userData[key]);
-          paramCount++;
+      const user = await db.prisma.user.update({
+        where: { id: Number(id) },
+        data,
+        select: {
+          id: true, firstName: true, lastName: true, email: true, role: true, status: true,
+          phone: true, bio: true, avatarUrl: true, username: true, isPublic: true,
+          allowIndexing: true, publicLinks: true, publicShortCode: true,
+          publicProfileViews: true, expertise: true, updatedAt: true
         }
       });
-
-      if (updates.length === 0) {
-        throw new Error('Nenhum campo válido para atualizar');
-      }
-
-      updates.push('updated_at = CURRENT_TIMESTAMP');
-      values.push(id);
-
-      const result = await db.query(
-        `UPDATE users SET ${updates.join(', ')} WHERE id = $${paramCount}
-         RETURNING id, first_name, last_name, email, role, status, phone, bio, avatar_url, username, is_public, allow_indexing, public_links, public_short_code, public_profile_views, expertise, updated_at`,
-        values
-      );
-
-      return result.rows[0];
+      return toLegacyUser(user);
     } catch (error) {
       console.error('Erro ao atualizar usuário:', error);
       throw error;
     }
   }
 
-  // Promover usuário para mentor
-  static async promoteToMentor(userId, mentorData = {}) {
-    const client = await db.getClient();
-
-    try {
-      await client.query('BEGIN');
-
-      // Atualizar role do usuário
-      await client.query(
-        'UPDATE users SET role = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-        ['mentor', userId]
-      );
-
-      // Criar perfil de mentor
-      const { specialization = 'Geral', experienceYears = 0, hourlyRate = 0, bio = '', expertiseAreas = [], availability = {} } = mentorData;
-
-      const result = await client.query(
-        `INSERT INTO mentor_profiles 
-         (user_id, specialization, experience_years, hourly_rate, bio, expertise_areas, availability)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING *`,
-        [userId, specialization, experienceYears, hourlyRate, bio, expertiseAreas, availability]
-      );
-
-      await client.query('COMMIT');
-
-      return {
-        user: await this.findById(userId),
-        mentorProfile: result.rows[0]
-      };
-    } catch (error) {
-      await client.query('ROLLBACK');
-      console.error('Erro ao promover para mentor:', error);
-      throw error;
-    } finally {
-      client.release();
-    }
-  }
-
-  // Listar usuários com filtros
   static async findAll(filters = {}) {
     try {
-      const { search, role, status, page = 1, limit = 10 } = filters;
-      const whereConditions = [];
-      const values = [];
-      let paramCount = 1;
+      const page = Math.max(1, Number.parseInt(filters.page, 10) || 1);
+      const limit = Math.min(100, Math.max(1, Number.parseInt(filters.limit, 10) || 10));
+      const conditions = [];
 
-      if (search) {
-        whereConditions.push(
-          `(first_name ILIKE $${paramCount} OR last_name ILIKE $${paramCount} OR email ILIKE $${paramCount})`
-        );
-        values.push(`%${search}%`);
-        paramCount++;
+      if (filters.search) {
+        const search = String(filters.search).trim();
+        conditions.push({
+          OR: ['firstName', 'lastName', 'email'].map((field) => ({
+            [field]: { contains: search, mode: 'insensitive' }
+          }))
+        });
       }
+      if (filters.role) conditions.push({ role: filters.role });
+      if (filters.status) conditions.push({ status: filters.status });
+      const where = conditions.length ? { AND: conditions } : {};
 
-      if (role) {
-        whereConditions.push(`role = $${paramCount}`);
-        values.push(role);
-        paramCount++;
-      }
-
-      if (status) {
-        whereConditions.push(`status = $${paramCount}`);
-        values.push(status);
-        paramCount++;
-      }
-
-      const whereClause = whereConditions.length > 0
-        ? `WHERE ${whereConditions.join(' AND ')}`
-        : '';
-
-      // Query principal
-      const result = await db.query(
-        `SELECT id, first_name, last_name, email, role, status, phone, 
-                avatar_url, last_login, email_verified, created_at
-         FROM users 
-         ${whereClause}
-         ORDER BY created_at DESC
-         LIMIT $${paramCount} OFFSET $${paramCount + 1}`,
-        [...values, limit, (page - 1) * limit]
-      );
-
-      // Query de count para paginação
-      const countResult = await db.query(
-        `SELECT COUNT(*) FROM users ${whereClause}`,
-        values
-      );
+      const [users, total] = await db.prisma.$transaction([
+        db.prisma.user.findMany({
+          where,
+          select: {
+            id: true, firstName: true, lastName: true, email: true, role: true, status: true,
+            phone: true, avatarUrl: true, lastLogin: true, emailVerified: true, createdAt: true
+          },
+          orderBy: { createdAt: 'desc' },
+          skip: (page - 1) * limit,
+          take: limit
+        }),
+        db.prisma.user.count({ where })
+      ]);
 
       return {
-        users: result.rows,
-        pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          total: parseInt(countResult.rows[0].count),
-          pages: Math.ceil(countResult.rows[0].count / limit)
-        }
+        users: users.map(toLegacyUser),
+        pagination: { page, limit, total, pages: Math.ceil(total / limit) }
       };
     } catch (error) {
       console.error('Erro ao listar usuários:', error);
@@ -259,24 +196,22 @@ class User {
     }
   }
 
-  // Verificar senha
   static async verifyPassword(plainPassword, hashedPassword) {
-    return await bcrypt.compare(plainPassword, hashedPassword);
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 
-  // Atualizar último login
   static async updateLastLogin(userId) {
     try {
-      await db.query(
-        'UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1',
-        [userId]
-      );
+      await db.prisma.user.update({
+        where: { id: Number(userId) },
+        data: { lastLogin: new Date() },
+        select: { id: true }
+      });
     } catch (error) {
       console.error('Erro ao atualizar último login:', error);
       throw error;
     }
   }
-
 }
 
 module.exports = User;

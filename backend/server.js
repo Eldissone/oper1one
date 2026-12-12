@@ -5,13 +5,20 @@ const morgan = require('morgan');
 const path = require('path');
 const http = require('http');
 require('dotenv').config();
-const chatRoutes = require('./routes/chatMentor');
-const { initChatWs } = require('./realtime/chatRealtime');
-const directChatRoutes = require('./routes/chat');
+const optionalRequire = (modulePath) => {
+  try {
+    return require(modulePath);
+  } catch (error) {
+    console.warn(`Módulo opcional indisponível (${modulePath}): ${error.message}`);
+    return null;
+  }
+};
+const directChatRoutes = optionalRequire('./routes/chat');
 const feedRoutes = require('./routes/feed');
 
 
 const runMigrations = require('./database/migrate');
+const db = require('./config/database');
 
 const app = express();
 const server = http.createServer(app);
@@ -96,34 +103,11 @@ try {
   console.log('⚠️  Rotas de admin não disponíveis:', error.message);
 }
 
-// 4. Chat IA routes
-try {
-  app.use('/api/chatMentor', chatRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de mentor (IA) não disponíveis:', error.message);
-}
-
 // 4b. Chat 1:1 routes
 try {
   app.use('/api/chat', directChatRoutes);
 } catch (error) {
   console.log('Rotas de chat (1:1) nao disponiveis:', error.message);
-}
-
-// 5. Mentor routes
-try {
-  const mentorsRoutes = require('./routes/mentors');
-  app.use('/api/mentors', mentorsRoutes);
-} catch (error) {
-  console.error('❌ ERRO ao carregar rotas de mentores:', error.message);
-}
-
-// 6. Mentor profile routes
-try {
-  const mentorProfileRoutes = require('./routes/mentorProfile');
-  app.use('/api/mentor-profile', mentorProfileRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de mentor-profile não disponíveis:', error.message);
 }
 
 // 7. Upload routes
@@ -134,22 +118,6 @@ try {
   console.error('❌ ERRO ao carregar rotas de upload:', error.message);
 }
 
-// 8. Mentoria routes
-try {
-  const mentoriasRoutes = require('./routes/mentorias');
-  app.use('/api/mentorias', mentoriasRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de mentoria não disponíveis:', error.message);
-}
-
-// 9. Sessões routes
-try {
-  const sessoesRoutes = require('./routes/sessoes');
-  app.use('/api/sessoes', sessoesRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de sessões não disponíveis:', error.message);
-}
-
 // 10. Profile routes
 try {
   const profileRoutes = require('./routes/profile');
@@ -158,67 +126,11 @@ try {
   console.error('❌ Erro ao carregar rotas de perfil:', error.message);
 }
 
-// 10b. Goals routes
-try {
-  const goalsRoutes = require('./routes/goals');
-  app.use('/api/goals', goalsRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de metas não disponíveis:', error.message);
-}
-
-// 10b. Goals routes
-try {
-  const goalsRoutes = require('./routes/goals');
-  app.use('/api/goals', goalsRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de metas não disponíveis:', error.message);
-}
-
 // 10c. Feed routes
 try {
   app.use('/api/feed', feedRoutes);
 } catch (error) {
   console.log('⚠️  Rotas do feed não disponíveis:', error.message);
-}
-
-// 10d. Mentor applications routes
-try {
-  const mentorApplicationsRoutes = require('./routes/mentorApplications');
-  app.use('/api/mentor-applications', mentorApplicationsRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de candidatura a mentor não disponíveis:', error.message);
-}
-
-// 10e. Matchmaking routes
-try {
-  const matchmakingRoutes = require('./routes/matchmaking');
-  app.use('/api/matchmaking', matchmakingRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de matchmaking não disponíveis:', error.message);
-}
-
-// 10f. Reputation routes
-try {
-  const reputationRoutes = require('./routes/reputation');
-  app.use('/api/reputation', reputationRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de reputação não disponíveis:', error.message);
-}
-
-// 10g. Payments routes
-try {
-  const paymentRoutes = require('./routes/payments');
-  app.use('/api/payments', paymentRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de pagamentos não disponíveis:', error.message);
-}
-
-// 11. Inscrições routes
-try {
-  const inscricoesRoutes = require('./routes/inscricoes');
-  app.use('/api/inscricoes', inscricoesRoutes);
-} catch (error) {
-  console.log('⚠️  Rotas de inscrição não disponíveis:', error.message);
 }
 
 // 12. Statistics routes
@@ -308,8 +220,6 @@ app.use('/api/*', (req, res) => {
       '/api/auth/*',
       '/api/users/*',
       '/api/admin/*',
-      '/api/mentor/*',
-      '/api/mentors/*',
       '/api/test-avatar/*',
       '/api/debug-avatars'
     ]
@@ -321,14 +231,13 @@ app.use('/api/*', (req, res) => {
 async function startServer() {
   try {
     console.log('\n🗄️  Executando migrações...');
+    await db.connect();
     await runMigrations();
-
-    initChatWs(server, { allowedOrigins });
 
     const PORT = process.env.PORT || 5000;
 
     server.listen(PORT, () => {
-      console.log('\n🎉 Servidor FIN Mentorship iniciado com sucesso!');
+      console.log('\n🎉 Servidor Oper1one iniciado com sucesso!');
       console.log(`📍 Porta: ${PORT}`);
       console.log(`📍 Ambiente: ${process.env.NODE_ENV || 'development'}`);
       console.log(`📍 Banco: ${process.env.DB_NAME || 'FINMENT_DB'}`);
@@ -338,7 +247,6 @@ async function startServer() {
       console.log(`   POST http://localhost:${PORT}/api/auth/register`);
       console.log(`   POST http://localhost:${PORT}/api/auth/login`);
       console.log(`   GET  http://localhost:${PORT}/api/auth/profile`);
-      console.log(`   GET  http://localhost:${PORT}/api/mentors`);
     });
 
   } catch (error) {

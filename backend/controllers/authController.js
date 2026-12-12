@@ -1039,7 +1039,7 @@ const createUserFromSocial = async ({ email, firstName, lastName, avatarUrl, pro
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
       RETURNING id, first_name, last_name, email, role, status, username, email_verified, created_at
     `,
-    [safeFirstName, safeLastName, normalizedEmail, passwordHash, 'mentee', 'active', true, username, safeAvatarUrl]
+    [safeFirstName, safeLastName, normalizedEmail, passwordHash, 'user', 'active', true, username, safeAvatarUrl]
   );
 
   return result.rows[0];

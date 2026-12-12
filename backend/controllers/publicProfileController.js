@@ -28,12 +28,6 @@ const hashIp = (ip) => {
 
 const parseTags = (row) => {
   const tags = [];
-  if (row.specialization) tags.push(row.specialization);
-  if (row.expertise_areas && Array.isArray(row.expertise_areas)) {
-    row.expertise_areas.forEach((item) => {
-      if (item && typeof item === 'string') tags.push(item);
-    });
-  }
   if (row.expertise && typeof row.expertise === 'string') {
     row.expertise.split(',').map((t) => t.trim()).filter(Boolean).forEach((t) => tags.push(t));
   }
@@ -107,7 +101,7 @@ const buildProfilePayload = (user, req, options = {}) => {
   const tags = parseTags(user);
   const avatarUrl = buildAvatarUrl(user.avatar_url);
   const fullName = `${user.first_name} ${user.last_name}`.trim();
-  const verified = Boolean(user.is_verified || user.email_verified);
+  const verified = Boolean(user.email_verified);
   const baseUrl = getFrontendBaseUrl(req);
   const username = user.username || '';
   const profileUrl = username ? `${baseUrl}/@${username}` : baseUrl;
@@ -281,10 +275,8 @@ exports.getProfileByShareToken = async (req, res) => {
 
     const result = await db.query(
       `SELECT u.id, u.first_name, u.last_name, u.username, u.bio, u.avatar_url, u.is_public, u.allow_indexing,
-              u.public_profile_views, u.public_links, u.public_short_code, u.expertise, u.email_verified,
-              mp.specialization, mp.expertise_areas, mp.is_verified
+              u.public_profile_views, u.public_links, u.public_short_code, u.expertise, u.email_verified
          FROM users u
-         LEFT JOIN mentor_profiles mp ON u.id = mp.user_id
         WHERE u.id = $1
         LIMIT 1`,
       [payload.userId]
@@ -323,10 +315,8 @@ exports.getPublicProfile = async (req, res) => {
 
     const result = await db.query(
       `SELECT u.id, u.first_name, u.last_name, u.username, u.bio, u.avatar_url, u.is_public, u.allow_indexing,
-              u.public_profile_views, u.public_links, u.public_short_code, u.expertise, u.email_verified,
-              mp.specialization, mp.expertise_areas, mp.is_verified
+              u.public_profile_views, u.public_links, u.public_short_code, u.expertise, u.email_verified
          FROM users u
-         LEFT JOIN mentor_profiles mp ON u.id = mp.user_id
         WHERE LOWER(u.username) = LOWER($1)
         LIMIT 1`,
       [username]
