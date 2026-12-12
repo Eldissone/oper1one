@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oper1One - Página não encontrada</title>
+  <link rel="icon" href="../src/public/Oper1One.ico" type="image/x-icon">
+  <link rel="icon" href="src/public/Oper1One.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <link href="../css/output.css" rel="stylesheet">
+  <link href="css/output.css" rel="stylesheet">
+  <script src="/js/env.js"></script>
+</head>
+
+<body
+  class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-display min-h-screen flex items-center justify-center p-4">
+
+  <div class="text-center max-w-lg">
+    <div class="mb-8">
+      <h1 class="text-12xl font-extrabold text-primary opacity-20 select-none">404</h1>
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span class="material-symbols-outlined text-9xl text-primary animate-pulse">sentiment_dissatisfied</span>
+      </div>
+    </div>
+
+    <h2 class="text-3xl font-bold mb-4">Página não encontrada</h2>
+    <p class="text-lg text-text-light/70 dark:text-text-dark/70 mb-8">
+      Ops! Parece que você se perdeu no caminho do conhecimento. A página que você está procurando não existe ou foi
+      movida.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/dashboard"
+        class="px-4 py-3 bg-primary text-white font-bold rounded-lg hover:bg-opacity-90 transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined">home</span>
+
+      </a>
+      <button onclick="history.back()"
+        class="px-4 py-3 border border-subtle-dark dark:border-subtle-light rounded-lg hover:bg-subtle-light dark:hover:bg-subtle-dark transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined">arrow_back</span>
+
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Theme initialization
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+
+</body>
+
+</html>

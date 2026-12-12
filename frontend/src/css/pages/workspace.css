@@ -1,0 +1,209 @@
+/* FINEV Oper1one — Workspace (CRM de desenvolvimento de negócios) */
+:root {
+  --ws-primary: #FF7A00;
+  --ws-primary-soft: rgba(255, 122, 0, 0.12);
+  --ws-bg: #f6f7f8;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f3f5;
+  --ws-border: #e2e8f0;
+  --ws-text: #1f2933;
+  --ws-muted: #64748b;
+  --ws-success: #2ECC71;
+  --ws-warning: #F39C12;
+  --ws-danger: #E74C3C;
+  --ws-info: #3b82f6;
+  --ws-radius: 12px;
+}
+
+html.dark {
+  --ws-bg: #1A1A1A;
+  --ws-surface: #262626;
+  --ws-surface-2: #303030;
+  --ws-border: #3a3a3a;
+  --ws-text: #e5e7eb;
+  --ws-muted: #9ca3af;
+  --ws-primary-soft: rgba(255, 122, 0, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+body.ws {
+  margin: 0;
+  font-family: Manrope, system-ui, sans-serif;
+  background: var(--ws-bg);
+  color: var(--ws-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ws a { color: inherit; }
+.ws h1, .ws h2, .ws h3, .ws h4 { margin: 0; line-height: 1.25; }
+.ws p { margin: 0; }
+.ws ul { margin: 0; padding-left: 1.1rem; }
+
+/* ---------- topbar ---------- */
+.ws-topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--ws-surface);
+  border-bottom: 1px solid var(--ws-border);
+}
+.ws-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.ws-brand small { display: block; color: var(--ws-muted); font-size: 0.75rem; }
+.ws-brand-mark {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+  background: var(--ws-primary); color: #fff; font-weight: 800;
+}
+.ws-topnav { display: flex; gap: 1.25rem; font-weight: 600; }
+.ws-topnav a { text-decoration: none; color: var(--ws-muted); }
+.ws-topnav a:hover { color: var(--ws-primary); }
+
+.ws-main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.ws-loading, .ws-empty { padding: 3rem; text-align: center; color: var(--ws-muted); }
+
+/* ---------- genéricos ---------- */
+.ws-card {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius);
+  padding: 1.25rem;
+}
+.ws-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.ws-between { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.ws-stack > * + * { margin-top: 1rem; }
+.ws-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.ws-muted { color: var(--ws-muted); }
+.ws-small { font-size: 0.85rem; }
+.ws-title { font-size: 1.6rem; font-weight: 800; }
+.ws-section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; }
+
+.ws-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--ws-border); background: var(--ws-surface); color: var(--ws-text);
+  padding: 0.5rem 0.9rem; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.ws-btn:hover { border-color: var(--ws-primary); color: var(--ws-primary); }
+.ws-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ws-btn-primary { background: var(--ws-primary); border-color: var(--ws-primary); color: #fff; }
+.ws-btn-primary:hover { background: #e86f00; color: #fff; }
+.ws-btn-success { background: var(--ws-success); border-color: var(--ws-success); color: #fff; }
+.ws-btn-success:hover { color: #fff; filter: brightness(0.95); }
+.ws-btn-danger { color: var(--ws-danger); }
+.ws-btn-sm { padding: 0.3rem 0.6rem; font-size: 0.82rem; }
+.ws-btn .material-symbols-outlined { font-size: 1.1rem; }
+
+.ws-badge {
+  display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 700; background: var(--ws-surface-2); color: var(--ws-muted);
+}
+.ws-badge-primary { background: var(--ws-primary-soft); color: var(--ws-primary); }
+.ws-badge-success { background: rgba(46, 204, 113, 0.15); color: #1e9e57; }
+.ws-badge-warning { background: rgba(243, 156, 18, 0.15); color: #c27c0e; }
+.ws-badge-danger { background: rgba(231, 76, 60, 0.15); color: var(--ws-danger); }
+.ws-badge-info { background: rgba(59, 130, 246, 0.15); color: var(--ws-info); }
+
+.ws-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.ws-field label { font-weight: 600; font-size: 0.9rem; }
+.ws-field small { color: var(--ws-muted); }
+.ws-input, .ws-select, .ws-textarea {
+  width: 100%; font: inherit; color: var(--ws-text);
+  background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: 8px; padding: 0.55rem 0.7rem;
+}
+.ws-textarea { min-height: 90px; resize: vertical; }
+.ws-input:focus, .ws-select:focus, .ws-textarea:focus { outline: 2px solid var(--ws-primary-soft); border-color: var(--ws-primary); }
+.ws-form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+.ws-alert { padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--ws-border); background: var(--ws-surface-2); }
+.ws-alert-warning { border-color: rgba(243, 156, 18, 0.4); background: rgba(243, 156, 18, 0.08); }
+.ws-alert-primary { border-color: rgba(255, 122, 0, 0.4); background: var(--ws-primary-soft); }
+
+/* ---------- lista de projectos ---------- */
+.ws-hero { margin-bottom: 1.5rem; }
+.ws-hero p { color: var(--ws-muted); margin-top: 0.35rem; max-width: 720px; }
+.ws-project-card { text-decoration: none; display: block; transition: border-color 0.15s; }
+.ws-project-card:hover { border-color: var(--ws-primary); }
+.ws-project-card h3 { font-size: 1.05rem; margin: 0.5rem 0 0.25rem; }
+.ws-progress { height: 6px; border-radius: 999px; background: var(--ws-surface-2); overflow: hidden; }
+.ws-progress > span { display: block; height: 100%; background: var(--ws-primary); }
+.ws-progress-success > span { background: var(--ws-success); }
+
+.ws-kind-picker { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.ws-kind {
+  cursor: pointer; border: 2px solid var(--ws-border); border-radius: var(--ws-radius); padding: 1rem;
+  background: var(--ws-surface);
+}
+.ws-kind input { display: none; }
+.ws-kind:has(input:checked) { border-color: var(--ws-primary); background: var(--ws-primary-soft); }
+.ws-kind strong { display: block; margin-bottom: 0.25rem; }
+
+/* ---------- jornada ---------- */
+.ws-journey { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; margin: 1rem 0; }
+.ws-step {
+  position: relative; padding: 0.6rem 0.5rem; border-radius: 8px; text-align: center;
+  background: var(--ws-surface-2); color: var(--ws-muted); font-weight: 700; font-size: 0.85rem;
+  border: 1px solid transparent; cursor: default;
+}
+.ws-step small { display: block; font-weight: 600; font-size: 0.7rem; opacity: 0.8; }
+.ws-step.is-done { background: var(--ws-primary-soft); color: var(--ws-primary); cursor: pointer; }
+.ws-step.is-current { background: var(--ws-primary); color: #fff; }
+
+.ws-next { display: flex; gap: 0.75rem; align-items: flex-start; }
+.ws-next .material-symbols-outlined { color: var(--ws-primary); }
+
+/* ---------- tabs ---------- */
+.ws-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--ws-border); margin: 1.25rem 0 1rem; overflow-x: auto; }
+.ws-tab {
+  border: none; background: none; font: inherit; font-weight: 700; color: var(--ws-muted);
+  padding: 0.6rem 0.9rem; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+}
+.ws-tab.is-active { color: var(--ws-primary); border-bottom-color: var(--ws-primary); }
+.ws-tab .ws-badge { margin-left: 0.3rem; }
+
+/* ---------- agentes ---------- */
+.ws-agent { display: flex; flex-direction: column; gap: 0.6rem; }
+.ws-agent-num { font-weight: 800; color: var(--ws-primary); }
+.ws-agent.is-planned { opacity: 0.7; }
+.ws-run { border-left: 4px solid var(--ws-border); }
+.ws-run.is-awaiting_review { border-left-color: var(--ws-warning); }
+.ws-run.is-approved { border-left-color: var(--ws-success); }
+.ws-run.is-rejected, .ws-run.is-failed { border-left-color: var(--ws-danger); }
+.ws-output h4 { font-size: 0.9rem; margin: 1rem 0 0.4rem; color: var(--ws-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.ws-output li { margin-bottom: 0.3rem; }
+.ws-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ws-table th, .ws-table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--ws-border); vertical-align: top; }
+.ws-table th { color: var(--ws-muted); font-weight: 700; font-size: 0.8rem; }
+.ws-table input { max-width: 120px; }
+
+/* ---------- kanban ---------- */
+.ws-kanban { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(220px, 1fr)); overflow-x: auto; }
+.ws-col { background: var(--ws-surface-2); border-radius: var(--ws-radius); padding: 0.75rem; min-height: 160px; }
+.ws-col > h4 { font-size: 0.9rem; margin-bottom: 0.6rem; }
+.ws-task { background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: 10px; padding: 0.7rem; margin-bottom: 0.6rem; }
+.ws-task h5 { margin: 0 0 0.3rem; font-size: 0.92rem; }
+.ws-task .ws-select { padding: 0.3rem; font-size: 0.82rem; }
+
+/* ---------- histórico ---------- */
+.ws-timeline { list-style: none; padding: 0; }
+.ws-timeline li { position: relative; padding: 0 0 1rem 1.25rem; border-left: 2px solid var(--ws-border); }
+.ws-timeline li::before {
+  content: ''; position: absolute; left: -6px; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ws-primary);
+}
+
+.ws-toast {
+  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(150%);
+  background: #1f2933; color: #fff; padding: 0.7rem 1.1rem; border-radius: 10px; font-weight: 600;
+  transition: transform 0.25s, opacity 0.25s, visibility 0.25s; z-index: 50; max-width: 90vw;
+  opacity: 0; visibility: hidden;
+}
+.ws-toast.is-visible { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+.ws-toast.is-error { background: var(--ws-danger); }
+
+@media (max-width: 760px) {
+  .ws-topbar { padding: 0.75rem 1rem; }
+  .ws-brand small, .ws-topnav a[href="/dashboard"] { display: none; }
+  .ws-main { padding: 1rem; }
+  .ws-journey { grid-template-columns: repeat(3, 1fr); }
+  .ws-kanban { grid-template-columns: repeat(4, 80vw); }
+}

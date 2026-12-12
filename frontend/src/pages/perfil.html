@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FIN - Perfil</title>
+  <link rel="icon" href="/src/public/Oper1One.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link href="/src/css/output.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      background-color: #f6f7f8;
+    }
+
+    .dark body {
+      background-color: #1A1A1A;
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display">
+
+  <!-- Header -->
+  <header
+    class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+    <div class="container mx-auto px-4 py-4 h-16 relative">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center">
+          <a href="/dashboard" class="flex items-center">
+            <span class="text-2xl font-extrabold text-primary">Oper1One</span>
+            <span class="ml-2 text-sm font-medium text-text-main dark:text-white">Perfil</span>
+          </a>
+        </div>
+
+        <!-- Botão do menu hamburger (visível apenas em mobile) -->
+        <button id="mobile-menu-button"
+          class="md:hidden p-2 rounded-lg text-text-main dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <nav class="hidden md:flex space-x-8">
+          <a href="/dashboard"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Dashboard</a>
+          <a href="/areas-mentorias"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Áreas</a>
+          <a href="/mentores"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Mentores</a>
+          <a href="/mentoria"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Mentorias</a>
+          <a href="/perfil"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors border-b-2 border-primary">Perfil</a>
+        </nav>
+        <div class="hidden md:flex items-center space-x-4">
+          <button id="theme-toggle"
+            class="p-2 rounded-full bg-slate-100 dark:bg-[#333333] text-text-main dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path id="theme-icon" fill-rule="evenodd"
+                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm"
+              id="header-avatar">U</div>
+            <span class="text-sm font-medium text-text-main dark:text-white" id="header-name">Usuário</span>
+          </div>
+          <button id="logout-btn"
+            class="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors">Sair</button>
+        </div>
+      </div>
+
+
+      <!-- Menu Mobile (escondido por padrão) -->
+      <div id="mobile-menu"
+        class="md:hidden hidden absolute top-full mt-2 left-0 w-full bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-700 z-50 shadow-lg">
+
+        <div class="flex flex-col space-y-4 p-4">
+
+          <!-- Links de navegação mobile -->
+          <a href="/dashboard"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">
+            Dashboard
+          </a>
+
+          <a href="/areas-mentorias"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">
+            Áreas
+          </a>
+
+          <a href="/mentores"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">
+            Mentores
+          </a>
+
+          <a href="/mentoria"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">
+            Mentorias
+          </a>
+
+          <a href="/perfil" class="text-primary font-medium py-2 border-l-4 border-primary pl-3">
+            Perfil
+          </a>
+
+          <!-- Informações do usuário e ações mobile -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+
+            <div class="flex items-center justify-between">
+
+              <button id="logout-btn-mobile"
+                class="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                Sair
+              </button>
+
+              <button id="theme-toggle-mobile"
+                class="p-2 rounded-full bg-slate-100 dark:bg-[#333333] text-text-main dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path id="theme-icon-mobile" fill-rule="evenodd"
+                    d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                    clip-rule="evenodd" />
+                </svg>
+
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div id="loading-state" class="fixed inset-0 bg-white dark:bg-background-dark flex items-center justify-center z-50">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+      <p class="mt-4 text-text-main dark:text-white">Carregando perfil...</p>
+    </div>
+  </div>
+
+  <main id="profile-content" class="container mx-auto px-4 py-8 hidden">
+    <div class="max-w-7xl mx-auto">
+      <!-- Cabeçalho do Perfil -->
+      <div class="bg-white dark:bg-[#333333] rounded-xl p-8 shadow-sm mb-8">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+          <div class="relative">
+            <div id="profile-avatar"
+              class="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-orange-400 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+              <span id="avatar-initials">U</span>
+            </div>
+          </div>
+          <div class="flex-1 text-center md:text-left">
+            <h1 id="profile-name" class="text-2xl font-bold text-text-main dark:text-white mb-2">Carregando...</h1>
+            <p id="profile-email" class="text-slate-600 dark:text-slate-300 mb-1">carregando@email.com</p>
+            <p id="profile-joined" class="text-sm text-slate-500 dark:text-slate-400">Membro desde <span
+                id="joined-date">Carregando...</span></p>
+
+            <div class="flex flex-wrap gap-4 mt-0 justify-center md:justify-end">
+              <button id="edit-profile-btn"
+                class="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors flex items-center">
+                <span class="material-symbols-outlined mr-2 text-sm">edit</span>
+                <a href="/config">Editar Perfil</a>
+              </button>
+              <button id="share-profile-btn"
+                class="px-4 py-2 border border-slate-300 dark:border-slate-600 text-text-main dark:text-white rounded-lg font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center">
+                <span class="material-symbols-outlined mr-2 text-sm">share</span>
+                Compartilhar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Coluna Esquerda - Estatísticas -->
+        <div class="lg:col-span-2 space-y-8">
+          <!-- Estatísticas -->
+          <section class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <h2 class="text-xl font-bold text-text-main dark:text-white mb-6">Minhas Estatísticas</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="text-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                <div class="text-2xl font-bold text-primary mb-1" id="mentorships-count">0</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Mentorias</div>
+              </div>
+              <div class="text-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                <div class="text-2xl font-bold text-success mb-1" id="sessions-count">0</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Sessões</div>
+              </div>
+              <div class="text-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                <div class="text-2xl font-bold text-primary mb-1" id="progress-percent">0%</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Progresso</div>
+              </div>
+              <div class="text-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                <div class="text-2xl font-bold text-slate-600 dark:text-slate-400 mb-1" id="rating">5.0</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Avaliação</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Mentorias Ativas -->
+          <section class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-xl font-bold text-text-main dark:text-white">Mentorias Ativas</h2>
+              <a href="/mentoria" class="text-primary hover:text-orange-600 text-sm font-medium">Ver todas</a>
+            </div>
+            <div id="active-mentorships" class="space-y-4">
+              <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+                <span class="material-symbols-outlined text-4xl mb-2">school</span>
+                <p>Nenhuma mentoria ativa</p>
+                <a href="/mentores" class="text-primary hover:underline mt-2 inline-block">Encontrar mentores</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Próximas Sessões -->
+          <section class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-xl font-bold text-text-main dark:text-white">Próximas Sessões</h2>
+              <a href="/mentoria" class="text-primary hover:text-orange-600 text-sm font-medium">Ver agenda</a>
+            </div>
+            <div id="upcoming-sessions" class="space-y-4">
+              <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+                <span class="material-symbols-outlined text-4xl mb-2">event</span>
+                <p>Nenhuma sessão agendada</p>
+                <a href="/mentores" class="text-primary hover:underline mt-2 inline-block">Agendar sessão</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Coluna Direita - Ações Rápidas -->
+        <div class="space-y-8">
+          <!-- Tornar-se Mentor -->
+          <section id="become-mentor-section" class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <h2 class="text-xl font-bold text-text-main dark:text-white mb-4">Torne-se um Mentor</h2>
+            <p class="text-slate-600 dark:text-slate-300 mb-4 text-sm">Compartilhe seu conhecimento e ajude outros
+              profissionais a crescerem.</p>
+            <button id="become-mentor-btn"
+              class="w-full bg-gradient-to-r from-primary to-orange-400 text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity flex items-center justify-center">
+              <span class="material-symbols-outlined mr-2">workspace_premium</span>
+              Candidate-se
+            </button>
+          </section>
+
+          <!-- Configurações Rápidas -->
+          <section class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <h2 class="text-xl font-bold text-text-main dark:text-white mb-4">Configurações</h2>
+            <div class="space-y-3">
+              <button
+                class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left">
+                <div class="flex items-center">
+                  <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 mr-3">notifications</span>
+                  <span class="font-medium text-text-main dark:text-white">Notificações</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+              </button>
+
+              <button
+                class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left">
+                <div class="flex items-center">
+                  <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 mr-3">security</span>
+                  <span class="font-medium text-text-main dark:text-white">Privacidade</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+              </button>
+
+              <button
+                class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left">
+                <div class="flex items-center">
+                  <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 mr-3">help</span>
+                  <span class="font-medium text-text-main dark:text-white">Ajuda & Suporte</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+              </button>
+
+              <button id="theme-toggle-btn"
+                class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left">
+                <div class="flex items-center">
+                  <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 mr-3">dark_mode</span>
+                  <span class="font-medium text-text-main dark:text-white">Tema Escuro</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Informações da Conta -->
+          <section class="bg-white dark:bg-[#333333] rounded-xl p-6 shadow-sm">
+            <h2 class="text-xl font-bold text-text-main dark:text-white mb-4">Informações da Conta</h2>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-400">Plano atual:</span>
+                <span class="font-medium text-primary" id="account-plan">Premium</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-400">Status:</span>
+                <span class="font-medium text-success" id="account-status">Ativo</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-400">Próxima cobrança:</span>
+                <span class="font-medium text-text-main dark:text-white">15/11/2024</span>
+              </div>
+            </div>
+            <button
+              class="w-full mt-4 border border-slate-300 dark:border-slate-600 text-text-main dark:text-white py-2 rounded-lg font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+              Gerenciar Assinatura
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Compartilhamento -->
+    <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white dark:bg-[#333333] rounded-xl p-6 max-w-md w-full mx-4">
+
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold text-text-main dark:text-white">
+            Compartilhar Perfil
+          </h3>
+          <button id="close-share-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <!-- ICONES INLINE -->
+        <div class="flex items-center justify-center gap-4 mb-6">
+
+          <!-- WhatsApp -->
+          <button data-platform="whatsapp"
+            class="w-12 h-12 bg-green-500 text-white rounded-full hover:bg-green-600 transition flex items-center justify-center text-xl">
+            <i class="fa-brands fa-whatsapp"></i>
+          </button>
+
+          <!-- LinkedIn -->
+          <button data-platform="linkedin"
+            class="w-12 h-12 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition flex items-center justify-center text-xl">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </button>
+
+          <!-- Facebook -->
+          <button data-platform="facebook"
+            class="w-12 h-12 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition flex items-center justify-center text-xl">
+            <i class="fa-brands fa-facebook-f"></i>
+          </button>
+
+          <!-- Twitter / X -->
+          <button data-platform="twitter"
+            class="w-12 h-12 bg-black text-white rounded-full hover:bg-neutral-800 transition flex items-center justify-center text-xl">
+            <i class="fa-brands fa-x-twitter"></i>
+          </button>
+
+          <!-- Copiar link -->
+          <button id="copy-profile-link"
+            class="w-12 h-12 border border-slate-300 dark:border-slate-600 text-text-main dark:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-lg">
+            <i class="fa-solid fa-link"></i>
+          </button>
+
+        </div>
+
+        <div class="text-center space-y-3">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400"><span
+                id="profile-link-label">Link seguro</span></p>
+            <span id="profile-link"
+              class="font-mono text-xs bg-slate-100 dark:bg-slate-800 p-2 rounded mt-2 block break-all">
+            </span>
+          </div>
+
+          <p id="share-profile-status" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+      </div>
+    </div>
+
+
+
+    <!-- Modal de Upload de Avatar -->
+    <div id="avatar-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white dark:bg-[#333333] rounded-xl p-6 max-w-md w-full mx-4">
+
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold text-text-main dark:text-white">
+            Alterar Foto de Perfil
+          </h3>
+          <button id="close-avatar-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <!-- AÇÕES INLINE (SÓ ÍCONES) -->
+        <div class="flex items-center justify-center gap-4 mb-6">
+
+          <!-- Upload -->
+          <button id="start-upload" title="Upload de imagem"
+            class="w-12 h-12 bg-primary text-white rounded-full hover:bg-opacity-90 transition flex items-center justify-center text-lg">
+            <i class="fa-solid fa-upload"></i>
+          </button>
+
+          <!-- Foto exemplo -->
+          <button id="use-sample-avatar" title="Usar foto de exemplo"
+            class="w-12 h-12 border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition flex items-center justify-center text-lg">
+            <i class="fa-regular fa-image"></i>
+          </button>
+
+          <!-- Usar URL -->
+          <button id="use-url-avatar" title="Usar imagem por URL"
+            class="w-12 h-12 border border-slate-300 dark:border-slate-600 text-text-main dark:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-lg">
+            <i class="fa-solid fa-link"></i>
+          </button>
+
+        </div>
+
+        <!-- INPUT URL (permanece funcional) -->
+        <div class="mb-4">
+          <input type="text" id="avatar-url" placeholder="Cole a URL da imagem"
+            class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-text-main dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+
+        <!-- INFO -->
+        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <p class="text-xs text-blue-600 dark:text-blue-400">
+            <strong>Sistema local:</strong> imagens salvas no navegador.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-background-dark text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center">
+            <span class="text-2xl font-extrabold text-primary">Oper1One</span>
+            <span class="ml-2 text-sm font-medium">Mentoria</span>
+          </div>
+          <p class="mt-4 text-slate-400 text-sm">
+            Conectando profissionais aspirantes com mentores especializados.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-lg mb-4">Plataforma</h3>
+          <ul class="space-y-2 text-slate-400">
+            <li><a href="#" class="hover:text-white transition-colors">Para Mentorados</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Para Mentores</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Programas</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Preços</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-lg mb-4">Empresa</h3>
+          <ul class="space-y-2 text-slate-400">
+            <li><a href="#" class="hover:text-white transition-colors">Sobre Nós</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Carreiras</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Contato</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-lg mb-4">Conectar</h3>
+          <div class="flex space-x-4 mb-4">
+            <a href="#"
+              class="text-slate-400 hover:text-white transition-colors hover:scale-110 transform duration-200">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+            </a>
+            <a href="#"
+              class="text-slate-400 hover:text-white transition-colors hover:scale-110 transform duration-200">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.213c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
+              </svg>
+            </a>
+            <a href="#"
+              class="text-slate-400 hover:text-white transition-colors hover:scale-110 transform duration-200">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd"
+                  d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+            <a href="#"
+              class="text-slate-400 hover:text-white transition-colors hover:scale-110 transform duration-200">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd"
+                  d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+          </div>
+          <p class="text-slate-400 text-sm">
+            Siga-nos nas redes sociais para as últimas atualizações
+          </p>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-700 mt-8 pt-8 text-center text-slate-400 text-sm">
+        <p>© 2026 Oper1One Mentoria. Todos os direitos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/src/js/env.js"></script>
+  <script src="/src/js/auth.js"></script>
+  <script src="/src/js/profile.js"></script>
+  <script src="/src/js/header.js"></script>
+</body>
+
+</html>
