@@ -5,7 +5,7 @@
   ],
   "functions": {
     "server.js": {
-      "includeFiles": "src/modules/**/*.html"
+      "includeFiles": "src/**/*"
     }
   },
   "routes": [
