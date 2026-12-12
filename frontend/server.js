@@ -407,11 +407,14 @@ const PAGE_MAP = new Map();
 
 MODULE_ROUTES.forEach((route) => {
   app.get(route.path, (req, res) => {
-    if (!route.file) {
+    // The production entry point is frontend/index.html. Keep `/` tied to this
+    // file so Vercel does not depend on a module page being present in its bundle.
+    const pageFile = route.path === '/' ? path.join(__dirname, 'index.html') : route.file;
+    if (!pageFile) {
       console.error(`[module:${route.moduleId}] Route disabled because the module manifest failed.`);
       return res.status(503).sendFile(path.join(__dirname, 'src', 'app', 'shell', 'module-error.html'));
     }
-    res.sendFile(route.file, (error) => {
+    res.sendFile(pageFile, (error) => {
       if (!error || res.headersSent) return;
       console.error(`[module:${route.moduleId}] Page unavailable:`, error.message);
       res.status(503).sendFile(path.join(__dirname, 'src', 'app', 'shell', 'module-error.html'));
