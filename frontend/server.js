@@ -15,21 +15,17 @@ const HOST = '0.0.0.0';
 const isProduction = process.env.NODE_ENV === 'production';
 const BACKEND_URL = process.env.BACKEND_URL;
 
-console.log('🚀 Iniciando Oper1One Frontend...');
-console.log('🌐 Ambiente:', process.env.NODE_ENV || 'development');
-console.log('🔗 Backend:', BACKEND_URL);
-console.log('📡 Porta:', PORT);
 
-// ─────────────────────────────────────────────────────────────
-// 🎯 SERVIR ESTÁTICOS (DEVE FICAR NO TOPO)
-// Serve arquivos estáticos (CSS, JS, Imagens, Fontes) prioritariamente
-// ─────────────────────────────────────────────────────────────
 app.use(express.static(__dirname));
 app.use('/src', express.static(path.join(__dirname, 'src')));
 
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, 'src', 'public', 'finev.ico'));
+});
+
 const TEMPLATE_PATHS = {
-  profile: path.join(__dirname, 'public-profile.html'),
-  notFound: path.join(__dirname, 'public-profile-404.html')
+  profile: path.join(__dirname, 'src', 'modules', 'users', 'pages', 'public-profile.html'),
+  notFound: path.join(__dirname, 'src', 'modules', 'users', 'pages', 'public-profile-404.html')
 };
 
 let publicProfileTemplate = null;
@@ -140,7 +136,7 @@ const renderPublicProfileHtml = (profile, req, options = {}) => {
   const shortCode = profile.shortCode || '';
   const shortUrl = shortCode ? `${baseUrl}/p/${shortCode}` : '';
   const resolvedAvatarUrl = resolveAvatarUrl(profile.avatarUrl);
-  const avatarUrl = resolvedAvatarUrl || `${baseUrl}/src/public/Oper1One.ico`;
+  const avatarUrl = resolvedAvatarUrl || `${baseUrl}/src/public/finev.ico`;
   const previewToken = options.previewToken || '';
   const shareToken = options.shareToken || '';
   const shareUrl = shareToken
@@ -292,9 +288,6 @@ app.get('/src/js/env.js', (req, res) => {
     window.API_BASE = API_BASE;
     window.IS_LOCAL = IS_LOCAL;
 
-    console.log('🚀 Oper1One Frontend');
-    console.log('🔗 Backend:', BACKEND_URL);
-    console.log('📡 API:', API_BASE);
   `);
 });
 
@@ -409,31 +402,22 @@ app.get('/p/:code', async (req, res) => {
 // ─────────────────────────────────────────────────────────────
 // 🎯 URLs AMIGÁVEIS – sem extensão .html
 // ─────────────────────────────────────────────────────────────
-const PAGES_DIR = path.join(__dirname, 'src', 'pages');
+const MODULE_ROUTES = require(path.join(__dirname, 'src', 'app', 'router', 'module-routes'));
+const PAGE_MAP = new Map();
 
-const PAGE_MAP = {
-  'login':             'login.html',
-  'register':          'register.html',
-  'reset-password':    'reset-password.html',
-  'forgot-password':   'forgot-password.html',
-  'feed':              'feed.html',
-  'mentores':          'mentores.html',
-  'mentoria':          'mentoria.html',
-  'perfil':            'perfil.html',
-  'perfil-mentor':     'perfilMentor.html',
-  'areas-mentorias':   'areasMentorias.html',
-  'planos':            'planos.html',
-  'config':            'config.html',
-  'chat':              'chat.html',
-  'sessao':            'sessao.html',
-  'sobre':             'sobre.html',
-  'workspace':         'workspace.html',
-};
-
-Object.entries(PAGE_MAP).forEach(([slug, file]) => {
-  app.get(`/${slug}`, (req, res) => {
-    res.sendFile(path.join(PAGES_DIR, file));
+MODULE_ROUTES.forEach((route) => {
+  app.get(route.path, (req, res) => {
+    if (!route.file) {
+      console.error(`[module:${route.moduleId}] Route disabled because the module manifest failed.`);
+      return res.status(503).sendFile(path.join(__dirname, 'src', 'app', 'shell', 'module-error.html'));
+    }
+    res.sendFile(route.file, (error) => {
+      if (!error || res.headersSent) return;
+      console.error(`[module:${route.moduleId}] Page unavailable:`, error.message);
+      res.status(503).sendFile(path.join(__dirname, 'src', 'app', 'shell', 'module-error.html'));
+    });
   });
+  route.legacy.forEach((legacyPath) => PAGE_MAP.set(legacyPath, route.path));
 });
 
 // Dashboard
@@ -441,41 +425,32 @@ app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'src', 'dashboard', 'index.html'));
 });
 
+app.get('/admin/index.html', (req, res) => res.redirect(301, '/admin'));
+app.get('/index.html', (req, res) => res.redirect(301, '/'));
+
 // 🎯 Redirecionamentos de Compatibilidade
+app.get('/src/pages/admin/index.html', (req, res) => res.redirect(301, '/admin'));
+app.get('/pages/admin/index.html', (req, res) => res.redirect(301, '/admin'));
+
 app.get('/src/pages/:file', (req, res) => {
-  const file = req.params.file.replace(/\.html$/i, '');
-  const entry = Object.entries(PAGE_MAP).find(
-    ([, f]) => f === req.params.file || f.replace(/\.html$/i, '') === file
-  );
-  const slug = entry ? entry[0] : file;
+  const file = req.params.file;
+  const slug = PAGE_MAP.get(file) || `/${file.replace(/\.html$/i, '')}`;
   const qs = Object.keys(req.query).length
     ? '?' + new URLSearchParams(req.query).toString()
     : '';
-  res.redirect(301, `/${slug}${qs}`);
+  res.redirect(301, `${slug}${qs}`);
 });
 
 app.get('/pages/:file', (req, res) => {
-  const file = req.params.file.replace(/\.html$/i, '');
-  const entry = Object.entries(PAGE_MAP).find(
-    ([, f]) => f === req.params.file || f.replace(/\.html$/i, '') === file
-  );
-  const slug = entry ? entry[0] : file;
+  const file = req.params.file;
+  const slug = PAGE_MAP.get(file) || `/${file.replace(/\.html$/i, '')}`;
   const qs = Object.keys(req.query).length
     ? '?' + new URLSearchParams(req.query).toString()
     : '';
-  res.redirect(301, `/${slug}${qs}`);
+  res.redirect(301, `${slug}${qs}`);
 });
 
 // 🎯 SPA FALLBACK / ROTA RAIZ
-app.get('/', (req, res) => {
-  const filePath = path.join(__dirname, 'index.html');
-
-  if (fs.existsSync(filePath)) {
-    res.sendFile(filePath);
-  } else {
-    res.status(404).send('index.html não encontrado');
-  }
-});
 
 // 🎯 INICIAR SERVIDOR (Apenas fora da produção Vercel)
 if (!process.env.VERCEL) {
@@ -484,9 +459,7 @@ if (!process.env.VERCEL) {
 ============================================
 ✅ Oper1One FRONTEND EM EXECUÇÃO (LOCAL)
 ============================================
-🌍 URL: http://${HOST}:${PORT}
-🔗 Backend: ${BACKEND_URL}
-============================================
+
     `);
   });
 }

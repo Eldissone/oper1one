@@ -1,0 +1,87 @@
+
+    body {
+      min-height: 100vh;
+      background-color: #f6f7f8;
+    }
+
+    .dark body {
+      background-color: #1A1A1A;
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.3s ease-out;
+    }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #FF7A00 0%, #FF9E40 100%);
+    }
+
+    .team-card {
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .team-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(255, 122, 0, 0.15);
+      border-color: #FF7A00;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 158, 64, 0.1) 100%);
+      border: 1px solid rgba(255, 122, 0, 0.2);
+    }
+
+    .dark .stat-card {
+      background: linear-gradient(135deg, rgba(255, 122, 0, 0.15) 0%, rgba(255, 158, 64, 0.15) 100%);
+      border: 1px solid rgba(255, 122, 0, 0.3);
+    }
+
+    .value-card {
+      transition: all 0.3s ease;
+    }
+
+    .value-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark .value-card:hover {
+      box-shadow: 0 8px 25px rgba(255, 122, 0, 0.15);
+    }
+  

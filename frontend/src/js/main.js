@@ -115,12 +115,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Page-specific initializers
-  try {
-    const m = await import('./mentorias.js');
-    if (document.getElementById('mentorias-list') || document.getElementById('mentoria-details')) {
-      m.loadMentorias();
-    }
-  } catch (e) { console.warn('mentorias failed', e); }
 
   try {
     if (document.getElementById('profile-name') || document.getElementById('profile-avatar')) {
@@ -136,11 +130,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   } catch (e) { console.warn('index init failed', e); }
 
-  // Initialize Chat Widget
-  try {
-    const { initChatWidget } = await import('./chat-widget.js');
-    initChatWidget();
-  } catch (e) {
-    console.warn('Chat widget failed to load', e);
-  }
+  
 });

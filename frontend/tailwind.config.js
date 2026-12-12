@@ -1,8 +1,7 @@
 module.exports = {
   content: [
-    "./src/pages/**/*.{html,js}",
+    "./src/modules/**/*.{html,js}",
     "./src/js/**/*.js",
-    "./src/components/**/*.{html,js}",
     "./*.{html,js}"
   ],
   darkMode: "class",

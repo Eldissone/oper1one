@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Oper1One Community Feed</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (!saved) localStorage.setItem('theme', 'light');
+      }
+    } catch (e) { }
+  </script>
+  <link rel="icon" href="/src/public/finev.ico" type="image/x-icon">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@200..700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/src/css/output.css">
+  <link rel="stylesheet" href="/src/modules/feed/styles/feed.css">
+</head>
+
+<body
+  class="bg-background-light w-full dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased font-display">
+  <header
+    class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 relative">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center">
+          <a href="/pages/feed.html" class="flex items-center gap-2">
+            <span class="text-2xl font-extrabold text-primary feed-title">Oper1One</span>
+            <span class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Community</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-button"
+          class="md:hidden p-2 rounded-lg text-text-main dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <nav class="hidden md:flex space-x-8">
+          <a href="/pages/feed.html" class="text-primary font-semibold">Feed</a>
+          <a href="/dashboard"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Dashboard</a>
+          <a href="/areas-mentorias"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Áreas</a>
+          <a href="/pages/mentores.html"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Mentores</a>
+          <a href="/pages/mentoria.html"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Mentorias</a>
+          <a href="/pages/perfil.html"
+            class="text-text-main dark:text-white font-medium hover:text-primary transition-colors">Perfil</a>
+
+        </nav>
+        <div class="hidden md:flex items-center space-x-4">
+          <button id="theme-toggle"
+            class="p-2 rounded-full bg-slate-100 dark:bg-[#333333] text-text-main dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path id="theme-icon" fill-rule="evenodd"
+                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm"
+              id="header-avatar">U</div>
+            <span class="text-sm font-medium text-text-main dark:text-white" id="header-name">Usuário</span>
+          </div>
+          <button id="logout-btn"
+            class="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors">Sair</button>
+        </div>
+      </div>
+
+      <div id="mobile-menu"
+        class="md:hidden hidden absolute top-full mt-2 left-0 w-full bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-700 z-[70] shadow-lg">
+        <div class="flex flex-col space-y-4 p-4">
+          <a href="/pages/feed.html" class="text-primary font-semibold py-2 pl-3">Feed</a>
+          <a href="/pages/mentores.html"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">Mentores</a>
+          <a href="/pages/mentoria.html"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">Mentorias</a>
+          <a href="/pages/perfil.html"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">Perfil</a>
+          <a href="/pages/config.html"
+            class="text-text-main dark:text-white font-medium py-2 pl-3 hover:text-primary transition-colors">Configurações</a>
+
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+              <button id="logout-btn-mobile"
+                class="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors">Sair</button>
+              <button id="theme-toggle-mobile"
+                class="p-2 rounded-full bg-slate-100 dark:bg-[#333333] text-text-main dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path id="theme-icon-mobile" fill-rule="evenodd"
+                    d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                    clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-6 lg:gap-8">
+      <aside id="feed-sidebar-left" class="hidden lg:flex flex-col gap-6"></aside>
+
+      <section class="space-y-6">
+        <div id="feed-create-post"></div>
+        <div id="feed-list"></div>
+      </section>
+
+      <aside id="feed-sidebar-right" class="hidden lg:flex flex-col gap-6"></aside>
+    </div>
+  </main>
+
+  <script src="/src/js/env.js"></script>
+  <script src="/src/modules/feed/errors/boundary.js"></script>
+  <script src="/src/core/authentication/auth.js"></script>
+  <script src="/src/shared/navigation/header.js"></script>
+</body>
+
+</html>

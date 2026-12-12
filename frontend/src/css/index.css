@@ -1,38 +1,49 @@
 @import "../fonts.css";
 @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap');
 
-@layer base {
-
-  html,
-  body {
-    overflow-x: hidden;
-    font-family: "EB Garamond", serif !important;
-
-    --rows: 22;
-  }
-
-  body {
-    @apply bg-background text-text antialiased selection:bg-primary selection:text-white;
-    scroll-behavior: smooth;
-  }
+html,
+body {
+  overflow-x: hidden;
+  font-family: "EB Garamond", serif !important;
+  --rows: 22;
 }
 
-@layer utilities {
-  .glass-panel {
-    @apply bg-white/80 backdrop-blur-md border border-border shadow-sm;
-  }
+body {
+  background: var(--o1-color-surface-muted, #f6f7f8);
+  color: var(--o1-color-text, #333);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
 
-  .glass-card {
-    @apply bg-white border border-border rounded-xl shadow-sm transition-all duration-300;
-  }
+::selection { background: var(--o1-color-primary, #ff7a00); color: #fff; }
 
-  .glass-card:hover {
-    @apply border-primary/40 shadow-md -translate-y-1;
-  }
+.glass-panel {
+  border: 1px solid var(--o1-color-border, #e2e8f0);
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--o1-shadow-sm, 0 1px 3px rgb(15 23 42 / 0.1));
+}
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-orange-500 to-secondary;
-  }
+.glass-card {
+  border: 1px solid var(--o1-color-border, #e2e8f0);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: var(--o1-shadow-sm, 0 1px 3px rgb(15 23 42 / 0.1));
+  transition: border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgb(255 122 0 / 40%);
+  box-shadow: var(--o1-shadow-md, 0 8px 24px rgb(15 23 42 / 0.12));
+  transform: translateY(-0.25rem);
+}
+
+.text-gradient {
+  background: linear-gradient(to right, var(--o1-color-primary, #ff7a00), #f97316, var(--o1-color-secondary, #8b5cf6));
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .reveal {

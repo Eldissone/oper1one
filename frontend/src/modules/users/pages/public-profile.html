@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="icon" href="/src/public/finev.ico" type="image/x-icon">
+  {{ROBOTS_META}}
+  <link rel="canonical" href="{{CANONICAL}}">
+
+  <meta property="og:title" content="{{OG_TITLE}}">
+  <meta property="og:description" content="{{OG_DESCRIPTION}}">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:url" content="{{OG_URL}}">
+  <meta property="og:type" content="profile">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TW_TITLE}}">
+  <meta name="twitter:description" content="{{TW_DESCRIPTION}}">
+  <meta name="twitter:image" content="{{TW_IMAGE}}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="/src/modules/users/styles/public-profile.css">
+
+  <script type="application/ld+json">{{SCHEMA_JSON}}</script>
+  <script src="/src/modules/users/errors/boundary.js"></script>
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="/"><span>FIN</span>EV</a>
+    <div class="header-actions">
+      <a class="ghost" href="/pages/login.html">Entrar</a>
+      <a class="primary" href="/pages/register.html">Criar conta</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card profile-card">
+      <div class="profile-top">
+        <div class="avatar">
+          {{AVATAR_HTML}}
+        </div>
+        <div class="profile-meta">
+          <h1>{{FULL_NAME}} {{VERIFIED_BADGE}} {{PREVIEW_BADGE}}</h1>
+          <div class="username">@{{USERNAME}}</div>
+        </div>
+      </div>
+      <p class="bio">{{BIO}}</p>
+      <div class="tags">
+        {{TAGS_HTML}}
+      </div>
+      <div class="links">
+        {{LINKS_HTML}}
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <strong>{{VIEWS}}</strong>
+          <span>Visualizações</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" data-action="copy-link">Copiar link</button>
+        <button class="btn outline" data-action="share-native">Partilhar</button>
+        <button class="btn ghost" data-action="download-vcard">Download vCard</button>
+      </div>
+    </section>
+
+    <aside class="card share-card">
+      <div>
+        <h3>Partilha rápida</h3>
+        <div class="share-grid">
+          <button class="share-btn" data-share="whatsapp"><i class="fa-brands fa-whatsapp"></i>WhatsApp</button>
+          <button class="share-btn" data-share="linkedin"><i class="fa-brands fa-linkedin-in"></i>LinkedIn</button>
+          <button class="share-btn" data-share="facebook"><i class="fa-brands fa-facebook-f"></i>Facebook</button>
+          <button class="share-btn" data-share="twitter"><i class="fa-brands fa-x-twitter"></i>Twitter/X</button>
+        </div>
+      </div>
+
+      <div class="link-box">
+        <div class="link-row">
+          <span data-label="profile">Link público</span>
+          <button class="btn ghost" data-copy="profile">Copiar</button>
+        </div>
+        <div class="link-value" data-link="profile">{{PROFILE_URL}}</div>
+      </div>
+
+      <div class="qr-box">
+        <canvas id="qr-canvas"></canvas>
+        <p class="footer-note">Escaneie para abrir o perfil</p>
+      </div>
+    </aside>
+  </main>
+
+  <p class="footer-note">© 2026 Oper1One Mentoria</p>
+
+  <script>
+    window.__PUBLIC_PROFILE__ = {{ PROFILE_DATA }};
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="/src/modules/users/services/public-profile.js"></script>
+</body>
+
+</html>

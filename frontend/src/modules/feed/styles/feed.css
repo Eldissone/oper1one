@@ -1,0 +1,183 @@
+
+    :root {
+      --feed-border: rgba(15, 23, 42, 0.08);
+      --feed-surface: #ffffff;
+      --feed-surface-muted: #f1f3f5;
+      --feed-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --feed-shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.06);
+      --feed-radius: 18px;
+    }
+
+    .dark {
+      --feed-border: rgba(148, 163, 184, 0.16);
+      --feed-surface: #141414;
+      --feed-surface-muted: #1f1f1f;
+      --feed-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --feed-shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      min-height: max(884px, 100dvh);
+      font-family: "Manrope", sans-serif;
+      position: relative;
+      overflow-x: hidden;
+      animation: feed-page-in 0.6s ease both;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10% -10% auto auto;
+      width: 60vw;
+      height: 60vh;
+      background: radial-gradient(closest-side, rgba(255, 122, 0, 0.18), rgba(255, 122, 0, 0));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dark body::before {
+      background: radial-gradient(closest-side, rgba(255, 122, 0, 0.12), rgba(255, 122, 0, 0));
+    }
+
+    .dark body::after {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      opacity: 0.2;
+    }
+
+    body>*:not(#fin-chat-widget):not(#bottom-nav):not(header) {
+      position: relative;
+      z-index: 1;
+    }
+
+    #fin-chat-widget {
+      position: fixed !important;
+      z-index: 80;
+      bottom: 24px !important;
+      right: 24px !important;
+      left: auto !important;
+      top: auto !important;
+      transform: none !important;
+    }
+
+    #mobile-menu {
+      z-index: 90;
+    }
+
+    #bottom-nav {
+      position: fixed !important;
+      z-index: 85;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .feed-card {
+      background: var(--feed-surface);
+      border: 1px solid var(--feed-border);
+      border-radius: var(--feed-radius);
+      box-shadow: var(--feed-shadow-soft);
+      transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feed-card:hover {
+      box-shadow: var(--feed-shadow);
+      transform: translateY(-1px);
+    }
+
+    .feed-title {
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .feed-chip {
+      border: 1px solid var(--feed-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    .dark .feed-chip {
+      background: rgba(15, 23, 42, 0.4);
+      color: #cbd5f5;
+    }
+
+    .feed-chip.is-active {
+      background: rgba(255, 122, 0, 0.12);
+      color: #ff7a00;
+      border-color: rgba(255, 122, 0, 0.3);
+    }
+
+    .feed-pill-group {
+      background: rgba(148, 163, 184, 0.18);
+      padding: 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .dark .feed-pill-group {
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .feed-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(148, 163, 184, 0.15);
+      transition: all 0.2s ease;
+    }
+
+    .feed-pill.is-active {
+      background: #ff7a00;
+      color: #fff;
+    }
+
+    .feed-fade-in {
+      animation: feed-fade-up 0.5s ease both;
+    }
+
+    @keyframes feed-fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes feed-page-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+  
