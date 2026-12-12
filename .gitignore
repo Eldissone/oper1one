@@ -1,6 +1,43 @@
+backend/uploads/
+
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Build
+dist/
+build/
+.next/
+out/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# IDEs
+.vscode/
+.idea/
+
+# Python
 __pycache__/
 *.pyc
-dist/
-backend/uploads/
+.python_history
+
+# Databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Operating system
+Thumbs.db
+.DS_Store
